@@ -106,6 +106,7 @@ function fieldAcceptsString(
 const PACKAGE_FIELD_TEXT: ReadonlyMap<string, string | Msg> = new Map([
   ["Binary path", msg("Binary path")],
   ["CODEX_HOME path", msg("CODEX_HOME path")],
+  ["Genie One SQL warehouse", msg("Genie One SQL warehouse")],
   ["Shadow home path", msg("Shadow home path")],
   ["Launch arguments", msg("Launch arguments")],
   ["CLAUDE_CONFIG_DIR path", msg("CLAUDE_CONFIG_DIR path")],
@@ -130,6 +131,12 @@ const PACKAGE_FIELD_TEXT: ReadonlyMap<string, string | Msg> = new Map([
     msg("Path to the Codex binary used by this instance."),
   ],
   ["Custom Codex home and config directory.", msg("Custom Codex home and config directory.")],
+  [
+    "SQL warehouse ID for Genie One queries. A local proxy adds it to each Genie One question. Leave empty to let Genie One select a warehouse.",
+    msg(
+      "SQL warehouse ID for Genie One queries. A local proxy adds it to each Genie One question. Leave empty to let Genie One select a warehouse.",
+    ),
+  ],
   [
     "Account-specific Codex home. Keeps auth.json separate while sharing state from CODEX_HOME.",
     msg(

@@ -1739,18 +1739,26 @@ interface CodexMcpServerNames {
   readonly stdio: ReadonlyArray<string>;
   /** Every server, the ones a per-name override can reach. */
   readonly all: ReadonlyArray<string>;
+  /** Per-name overrides from the dialect, such as a proxy URL. */
+  readonly overrides?: Readonly<Record<string, Schema.Json>>;
 }
 
 const NO_CODEX_MCP_SERVER_NAMES: CodexMcpServerNames = { stdio: [], all: [] };
 
 /** Names of the MCP servers in a `config/read` config. */
-function codexMcpServerNames(mcpServers: unknown): CodexMcpServerNames {
+function codexMcpServerNames(
+  mcpServers: unknown,
+  mcpServerOverrides?: CodexAdapterOptions["mcpServerOverrides"],
+): CodexMcpServerNames {
   if (mcpServers === null || typeof mcpServers !== "object") return NO_CODEX_MCP_SERVER_NAMES;
   // Codex splits config override keys on every dot.
   const entries = Object.entries(mcpServers).filter(
     ([name, server]) => !name.includes(".") && server !== null && typeof server === "object",
   );
   return {
+    ...(mcpServerOverrides === undefined
+      ? {}
+      : { overrides: mcpServerOverrides(Object.fromEntries(entries)) }),
     stdio: entries
       .filter(([, server]) => typeof Reflect.get(server, "command") === "string")
       .map(([name]) => name),
@@ -1830,6 +1838,7 @@ function codexThreadRuntimeParams(input: {
                 ]),
             ),
           }),
+      ...input.mcpServerNames?.overrides,
       ...mcpServerConfig,
       // A partial entry for a server Codex has no definition of fails the thread, so only the
       // names its config defines are switched off.
@@ -2214,7 +2223,12 @@ export const createCodexAdapter = Effect.fn("CodexAdapter.createCodexAdapter")(f
     Pick<CodexAdapterOptions, "viewedIdlePolicy">,
   hooks: Pick<
     CodexAdapterOptions,
-    "onUsageLimits" | "resolveRuntime" | "compatibility" | "models" | "dialect"
+    | "onUsageLimits"
+    | "resolveRuntime"
+    | "compatibility"
+    | "models"
+    | "dialect"
+    | "mcpServerOverrides"
   > = {},
 ) {
   const clientFactory = yield* CodexAppServerClientFactory;
@@ -2280,6 +2294,10 @@ export interface CodexAdapterOptions {
   readonly onUsageLimits?: ManagedServerProvider["applyUsageLimits"];
   /** The provider's published models, read per turn for catalog defaults. */
   readonly models?: Effect.Effect<ReadonlyArray<ServerProviderModel>>;
+  /** Thread config overrides for the user's MCP servers, keyed `mcp_servers.<name>.<key>`. */
+  readonly mcpServerOverrides?: (
+    mcpServers: Readonly<Record<string, object>>,
+  ) => Readonly<Record<string, Schema.Json>>;
   readonly resolveRuntime?: Effect.Effect<CodexEffectiveRuntime, ProviderSetupError, Scope.Scope>;
   readonly compatibility?: (
     version: string,
@@ -2552,7 +2570,9 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                 includeLayers: false,
               }),
             ),
-            Effect.map((response) => codexMcpServerNames(response.config.mcp_servers)),
+            Effect.map((response) =>
+              codexMcpServerNames(response.config.mcp_servers, adapterOptions.mcpServerOverrides),
+            ),
             Effect.catch(() =>
               Effect.logDebug("Codex config read failed.").pipe(
                 Effect.as(NO_CODEX_MCP_SERVER_NAMES),
