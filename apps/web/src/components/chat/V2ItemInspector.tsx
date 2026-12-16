@@ -4,7 +4,6 @@ import type {
   EnvironmentId,
   OrchestrationV2ProjectedTurnItem,
   OrchestrationV2TurnItem,
-  ScopedThreadRef,
 } from "@t3tools/contracts";
 import {
   fileReadExcerpt,
@@ -17,14 +16,10 @@ import {
   turnItemOutputImages,
   turnItemOutputText,
 } from "@t3tools/client-runtime/work-log/item-detail";
+import { genieToolOutput } from "@t3tools/client-runtime/work-log/genie-tool-output";
 import { useFormattingLocale } from "~/i18n/I18nProvider";
-import { ExternalLinkIcon } from "lucide-react";
 import { memo, type ReactNode, Suspense, use } from "react";
 
-import { canOpenLinksInApp, resolveLinkTarget } from "../../browser/browserLinkTarget";
-import { useOpenLink } from "../../browser/useOpenLink";
-import { isElectron } from "../../env";
-import { useClientSettings } from "../../hooks/useSettings";
 import { useRenderedAppearance } from "../../hooks/useTheme";
 import { cn } from "../../lib/utils";
 import { useDiffThemeName } from "../../lib/diffRendering";
@@ -36,10 +31,12 @@ import { ChatMarkdownAssetImage } from "./ChatMarkdownMedia";
 import { RenderErrorBoundary } from "../RenderErrorBoundary";
 import { FileReadResult } from "./FileReadResult";
 import { FileSearchResults } from "./FileSearchResults";
+import { GenieToolOutputView } from "./GenieToolOutput";
 import { CommandOutputPanel, useCommandOutputStreaming } from "./CommandOutputPanel";
 import { resolveExternalWebLinkHref } from "./externalLinkContextMenu";
 import type { ExpandedImagePreview } from "./ExpandedImagePreview";
 import { ShellCommandBlock } from "./ShellCommandBlock";
+import { WebSearchResultLink } from "./WebSearchResultLink";
 import type { TurnItemSource } from "./timelineRowContext";
 import {
   fileChangeInspectorPaths,
@@ -292,43 +289,6 @@ export function FetchedToolOutput(props: {
   );
 }
 
-function WebSearchResultLink(props: {
-  readonly href: string;
-  readonly threadRef: ScopedThreadRef;
-  readonly children: ReactNode;
-}) {
-  const openLink = useOpenLink(props.threadRef);
-  // Subscribe so the synchronous _blank decision sees hydrated settings, as ChatMarkdown does.
-  const linkTargetPreference = useClientSettings((settings) => settings.browserLinkTarget);
-  return (
-    <a
-      href={props.href}
-      target="_blank"
-      rel="noreferrer"
-      className="inline-flex items-center gap-1 font-medium text-foreground hover:underline"
-      onClick={(event) => {
-        if (
-          resolveLinkTarget({
-            url: props.href,
-            event,
-            preference: linkTargetPreference,
-            canOpenInApp: canOpenLinksInApp(props.threadRef),
-          }) !== "app" &&
-          // Chromium downloads Alt-clicked links, so desktop sends them to the system browser itself.
-          !(isElectron && event.altKey)
-        ) {
-          return;
-        }
-        event.preventDefault();
-        void openLink(props.href, { event }).catch(console.error);
-      }}
-    >
-      {props.children}
-      <ExternalLinkIcon className="size-3" />
-    </a>
-  );
-}
-
 function ToolCallBody(
   props: ToolOutputState & {
     readonly command?: string;
@@ -400,6 +360,11 @@ export const V2ItemInspector = memo(function V2ItemInspector(props: V2ItemInspec
     filePaths?.filePath != null && labelNamesFile(props.rowLabel ?? "", filePaths.filePath);
   const fileSearchFailure = item.type === "file_search" ? fileSearchFailureText(item) : null;
   const outputState = fetched.output;
+  const genieOutput = item.type === "dynamic_tool" ? genieToolOutput(item) : undefined;
+  const threadRef = {
+    environmentId: props.environmentId,
+    threadId: props.projectedItem.sourceThreadId,
+  };
   return (
     <div className="space-y-2 text-xs" data-v2-item-inspector={item.type}>
       {item.type === "reasoning" && (item.text || outputState.pending || outputState.error) ? (
@@ -550,6 +515,11 @@ export const V2ItemInspector = memo(function V2ItemInspector(props: V2ItemInspec
           args={item.input}
           {...outputState}
           onImageExpand={props.onImageExpand}
+          outputSlot={
+            genieOutput ? (
+              <GenieToolOutputView output={genieOutput} threadRef={threadRef} cwd={props.cwd} />
+            ) : undefined
+          }
         />
       ) : null}
 

@@ -2539,6 +2539,24 @@ code {
   border-bottom: 1px solid color-mix(in srgb, var(--contrast-border) 60%, transparent);
 }
 
+/* Genie answers sit in a tool inspector, so they step down to its text size. */
+.chat-markdown.genie-markdown :is(h1, h2, h3, h4, h5, h6) {
+  margin: 0.75rem 0 0.35rem;
+  font-size: 0.8125rem;
+}
+
+.chat-markdown.genie-markdown > :first-child {
+  margin-top: 0;
+}
+
+.chat-markdown.genie-markdown table {
+  font-size: inherit;
+}
+
+.chat-markdown.genie-markdown :is(th, td) {
+  padding-block: 0.3rem;
+}
+
 /* Caps a long path, URL, or chip at 24rem; text past the cap wraps. */
 .chat-markdown :is(th, td) {
   max-width: 24rem;

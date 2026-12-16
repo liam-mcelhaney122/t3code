@@ -669,6 +669,10 @@
       "types": "./src/mcpApp.ts",
       "import": "./src/mcpApp.ts"
     },
+    "./genieMcpTools": {
+      "types": "./src/genieMcpTools.ts",
+      "import": "./src/genieMcpTools.ts"
+    },
     "./atomicWrite": {
       "types": "./src/atomicWrite.ts",
       "import": "./src/atomicWrite.ts"
