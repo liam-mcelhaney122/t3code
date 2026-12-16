@@ -482,7 +482,7 @@ function appendCustomCodexModels(
   return providerModelsFromSettings(models, customModels, fallbackCapabilities);
 }
 
-function parseCodexSkillsListResponse(
+export function parseCodexSkillsListResponse(
   response: CodexSchema.V2SkillsListResponse,
   cwd: string,
 ): ReadonlyArray<ServerProviderSkill> {
@@ -518,7 +518,7 @@ function parseCodexSkillsListResponse(
   });
 }
 
-const requestAllCodexModels = Effect.fn("requestAllCodexModels")(function* (
+export const requestAllCodexModels = Effect.fn("requestAllCodexModels")(function* (
   client: CodexClient.CodexAppServerClient["Service"],
 ) {
   const models: ServerProviderModel[] = [];
@@ -643,6 +643,7 @@ const codexProcessEnvironment = Effect.fn("codexProcessEnvironment")(function* (
 
 export const withCodexAppServerClient = Effect.fn("withCodexAppServerClient")(function* (input: {
   readonly binaryPath: string;
+  readonly appServerArgs?: readonly string[];
   readonly homePath?: string | undefined;
   readonly launchArgs?: string | undefined;
   readonly cwd: string;
@@ -656,7 +657,7 @@ export const withCodexAppServerClient = Effect.fn("withCodexAppServerClient")(fu
   const environment = yield* codexProcessEnvironment(input);
   const spawnCommand = yield* resolveSpawnCommand(
     input.binaryPath,
-    yield* resolveCodexAppServerArgs(input),
+    input.appServerArgs ?? (yield* resolveCodexAppServerArgs(input)),
     { env: environment, extendEnv: true },
   );
   const child = yield* spawner
