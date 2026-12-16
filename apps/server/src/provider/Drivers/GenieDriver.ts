@@ -42,6 +42,7 @@ import {
   requestAllCodexModels,
   withCodexAppServerClient,
 } from "../CodexProvider.ts";
+import { makeGenieWarehouseProxy } from "../GenieWarehouseProxy.ts";
 import {
   buildServerProvider,
   COMPACT_SLASH_COMMAND,
@@ -201,6 +202,19 @@ export const GenieDriver: ProviderDriver<GenieSettings, GenieDriverEnv> = {
         }),
       ),
     );
+    const warehouseProxy = config.warehouseId
+      ? yield* makeGenieWarehouseProxy(config.warehouseId).pipe(
+          Effect.mapError(
+            (cause) =>
+              new ProviderDriverError({
+                driver: DRIVER_KIND,
+                instanceId,
+                detail: "Failed to start the Genie One warehouse proxy.",
+                cause,
+              }),
+          ),
+        )
+      : undefined;
     const snapshotSettings = yield* makeProviderSnapshotSettingsSource(config);
     const snapshot = yield* makeManagedServerProvider<ProviderSnapshotSettings<GenieSettings>>({
       resolveMaintenance: () => Effect.succeed(MAINTENANCE),
@@ -237,7 +251,11 @@ export const GenieDriver: ProviderDriver<GenieSettings, GenieDriverEnv> = {
             enabled,
             config: { ...appServerDefaults, binaryPath, enabled },
           },
-          { dialect, models: snapshot.getSnapshot.pipe(Effect.map((current) => current.models)) },
+          {
+            dialect,
+            models: snapshot.getSnapshot.pipe(Effect.map((current) => current.models)),
+            ...(warehouseProxy ? { mcpServerOverrides: warehouseProxy.mcpServerOverrides } : {}),
+          },
         ),
     });
     return {

@@ -779,6 +779,15 @@ export const GenieSettings = makeProviderSettingsSchema({
       providerSettingsForm: { placeholder: "genie", clearWhenEmpty: "omit" },
     }),
   ),
+  warehouseId: TrimmedString.pipe(
+    Schema.withDecodingDefault(Effect.succeed("")),
+    Schema.annotateKey({
+      title: "Genie One SQL warehouse",
+      description:
+        "SQL warehouse ID for Genie One queries. A local proxy adds it to each Genie One question. Leave empty to let Genie One select a warehouse.",
+      providerSettingsForm: { placeholder: "e.g. 1234567890abcdef", clearWhenEmpty: "omit" },
+    }),
+  ),
 });
 export type GenieSettings = typeof GenieSettings.Type;
 

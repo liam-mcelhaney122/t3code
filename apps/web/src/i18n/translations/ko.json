@@ -22458,5 +22458,7 @@
   "cc0c8c6a3b566043": "Genie returned an error.",
   "c86ebe1324ee6b60": "SQL",
   "afcd3ff0d57176e6": "Pages",
-  "2a715344f575bd7a": "Snippets"
+  "2a715344f575bd7a": "Snippets",
+  "9231cb5b309352c7": "Genie One SQL 웨어하우스",
+  "5bd348bdb439e272": "Genie One 쿼리에 사용할 SQL 웨어하우스 ID입니다. 로컬 프록시가 각 Genie One 질문에 추가합니다. 비워 두면 Genie One이 웨어하우스를 선택합니다."
 }

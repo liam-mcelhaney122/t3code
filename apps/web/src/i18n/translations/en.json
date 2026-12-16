@@ -23408,5 +23408,7 @@
   "cc0c8c6a3b566043": "Genie returned an error.",
   "c86ebe1324ee6b60": "SQL",
   "afcd3ff0d57176e6": "Pages",
-  "2a715344f575bd7a": "Snippets"
+  "2a715344f575bd7a": "Snippets",
+  "9231cb5b309352c7": "Genie One SQL warehouse",
+  "5bd348bdb439e272": "SQL warehouse ID for Genie One queries. A local proxy adds it to each Genie One question. Leave empty to let Genie One select a warehouse."
 }
