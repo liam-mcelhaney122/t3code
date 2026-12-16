@@ -2,6 +2,8 @@ import {
   AntigravitySettings,
   ClaudeSettings,
   CodexSettings,
+  GenieSettings,
+  GENIE_DISPLAY_NAME,
   isProviderDriverKind,
   ProviderDriverKind,
 } from "@t3tools/contracts";
@@ -54,6 +56,18 @@ export const providerClients = makeProviderClientRegistry([
     modelFamilies: ["GPT-", "GPT "],
     acpRegistryAgentIds: ["codex-acp"],
     settingsSchema: CodexSettings,
+  },
+  {
+    driverKind: ProviderDriverKind.make("genie"),
+    label: GENIE_DISPLAY_NAME,
+    settingsSchema: GenieSettings,
+    icon: {
+      viewBox: "0 0 24 24",
+      fill: { light: "#DB321F", dark: "#FF6754" },
+      paths: [
+        { d: "M12 1 23 7 12 13 1 7ZM1 10l11 6 11-6v3L12 19 1 13Zm0 6 11 6 11-6v2.5L12 24 1 18.5Z" },
+      ],
+    },
   },
   {
     driverKind: ProviderDriverKind.make("claudeAgent"),

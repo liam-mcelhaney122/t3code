@@ -106,6 +106,7 @@ import type {
   ProviderThreadId,
   ProviderTurnId,
   ProviderInstanceId,
+  ProviderDriverKind,
   ResolvedMcpServer,
   RuntimeMode,
 } from "@t3tools/contracts";
@@ -391,17 +392,6 @@ const CODEX_CLIENT_CAPABILITIES = {
   extensions: { [MCP_APP_EXTENSION_ID]: { mimeTypes: [MCP_APP_MIME_TYPE] } },
 } as const;
 
-function toProtocolError(
-  detail: string,
-  payload?: unknown,
-): ProviderAdapter.ProviderAdapterProtocolError {
-  return new ProviderAdapter.ProviderAdapterProtocolError({
-    driver: CODEX_PROVIDER,
-    detail,
-    ...(payload === undefined ? {} : { payload }),
-  });
-}
-
 const CODEX_THREAD_IN_USE_MESSAGE =
   "This conversation is open in another Codex client, such as the Codex app, the Codex CLI, or an IDE extension. Codex lets one client write to a conversation at a time. Quit that client, then send your message again.";
 
@@ -655,14 +645,6 @@ const projectCodexDynamicToolItem = Effect.fn("CodexAdapter.projectDynamicToolIt
   };
   return output === undefined ? projection : { ...projection, output };
 });
-
-function codexNativeItemRef(nativeItemId: string) {
-  return {
-    driver: CODEX_PROVIDER,
-    nativeId: nativeItemId,
-    strength: "strong" as const,
-  };
-}
 
 function trimText(value: string | null | undefined): string | undefined {
   const trimmed = value?.trim();
@@ -1056,6 +1038,7 @@ export const buildCodexTurnStartParams = Effect.fn("CodexAdapter.buildCodexTurnS
 );
 
 function providerSession(input: {
+  readonly driver: ProviderDriverKind;
   readonly providerSessionId: OrchestrationV2ProviderSession["id"];
   readonly providerInstanceId: ProviderInstanceId;
   readonly cwd: string | null;
@@ -1064,7 +1047,7 @@ function providerSession(input: {
 }): OrchestrationV2ProviderSession {
   return {
     id: input.providerSessionId,
-    driver: CODEX_PROVIDER,
+    driver: input.driver,
     providerInstanceId: input.providerInstanceId,
     status: "ready",
     cwd: input.cwd ?? process.cwd(),
@@ -1093,19 +1076,8 @@ interface CodexMcpSignIn {
 
 const LOOPBACK_HOSTNAMES = new Set(["127.0.0.1", "localhost", "[::1]"]);
 
-const getNativeThreadId = Effect.fn("CodexAdapter.getNativeThreadId")(function* (
-  providerThread: OrchestrationV2ProviderThread,
-) {
-  const nativeThreadId = providerThread.nativeThreadRef?.nativeId;
-  if (nativeThreadId === undefined || nativeThreadId === null) {
-    return yield* toProtocolError(
-      `Provider thread ${providerThread.id} is missing a native Codex thread id.`,
-    );
-  }
-  return nativeThreadId;
-});
-
 function providerThreadFromCodexThread(input: {
+  readonly driver: ProviderDriverKind;
   readonly appThreadId: ThreadId | null;
   readonly idAllocator: IdAllocator.IdAllocatorV2["Service"];
   readonly ownerNodeId: OrchestrationV2ProviderThread["ownerNodeId"];
@@ -1121,16 +1093,16 @@ function providerThreadFromCodexThread(input: {
 }): OrchestrationV2ProviderThread {
   return {
     id: input.idAllocator.derive.providerThread({
-      driver: CODEX_PROVIDER,
+      driver: input.driver,
       nativeThreadId: input.thread.id,
     }),
-    driver: CODEX_PROVIDER,
+    driver: input.driver,
     providerInstanceId: input.providerInstanceId,
     providerSessionId: input.providerSessionId,
     appThreadId: input.appThreadId,
     ownerNodeId: input.ownerNodeId,
     nativeThreadRef: {
-      driver: CODEX_PROVIDER,
+      driver: input.driver,
       nativeId: input.thread.id,
       strength: "strong" as const,
     },
@@ -1254,7 +1226,7 @@ const resolveCodexForkRollbackTurnCount = Effect.fn("CodexAdapter.resolveForkRol
     );
     if (rollbackTurns === null) {
       return yield* new ProviderAdapter.ProviderAdapterForkThreadError({
-        driver: CODEX_PROVIDER,
+        driver: input.sourceProviderThread.driver,
         providerThreadId: input.sourceProviderThread.id,
         cause: `Cannot fork Codex thread from provider turn ${input.providerTurnId}: source turn was not found in provider thread ${input.sourceProviderThread.id}.`,
       });
@@ -1328,7 +1300,7 @@ const resolveCodexRollbackTurns = Effect.fn("CodexAdapter.resolveRollbackTurns")
     case "provider_turn": {
       if (input.target.providerTurn.providerThreadId !== input.providerThread.id) {
         return yield* new ProviderAdapter.ProviderAdapterRollbackThreadError({
-          driver: CODEX_PROVIDER,
+          driver: input.providerThread.driver,
           providerThreadId: input.providerThread.id,
           cause: `Cannot roll back Codex thread ${input.providerThread.id} to provider turn ${input.target.providerTurn.id}: target turn belongs to provider thread ${input.target.providerTurn.providerThreadId}.`,
         });
@@ -1337,7 +1309,7 @@ const resolveCodexRollbackTurns = Effect.fn("CodexAdapter.resolveRollbackTurns")
       const rollbackTurns = terminalTurnsAfterBoundary(providerTurns, input.target.providerTurn.id);
       if (rollbackTurns === null) {
         return yield* new ProviderAdapter.ProviderAdapterRollbackThreadError({
-          driver: CODEX_PROVIDER,
+          driver: input.providerThread.driver,
           providerThreadId: input.providerThread.id,
           cause: `Cannot roll back Codex thread ${input.providerThread.id} to provider turn ${input.target.providerTurn.id}: target turn was not found in durable provider turn history.`,
         });
@@ -1572,7 +1544,7 @@ function codexFailureItemId(context: ActiveCodexTurnContext): TurnItemId | undef
   return context.recoveredProviderRetries === undefined
     ? undefined
     : IdAllocator.derive.turnItemFromProviderItem({
-        driver: CODEX_PROVIDER,
+        driver: context.providerThread.driver,
         nativeItemId: codexFailureItemKey(context),
       });
 }
@@ -1587,7 +1559,7 @@ function codexRetryTurnItem(
   const context = state.context ?? activeContext;
   return makeProviderRetryTurnItem({
     ...(state.id === undefined ? {} : { id: state.id }),
-    driver: CODEX_PROVIDER,
+    driver: context.providerThread.driver,
     threadId: context.projectionThreadId,
     runId: context.projectionRunId,
     nodeId: context.providerNodeId,
@@ -2052,6 +2024,7 @@ function makeCodexProtocolThreadRouter() {
 }
 
 export function makeCodexAppServerProtocolLogger(input: {
+  readonly driver?: ProviderDriverKind | undefined;
   readonly nativeEventLogger: ProviderEventLoggers.EventNdjsonLogger | undefined;
   readonly providerSessionId: OrchestrationV2ProviderSession["id"];
 }): CodexClient.CodexAppServerClientOptions["logger"] | undefined {
@@ -2067,7 +2040,7 @@ export function makeCodexAppServerProtocolLogger(input: {
     return nativeEventLogger
       .write(
         {
-          provider: CODEX_PROVIDER,
+          provider: input.driver ?? CODEX_PROVIDER,
           protocol: "codex.app-server",
           kind: "protocol",
           providerSessionId: input.providerSessionId,
@@ -2161,12 +2134,14 @@ export const openCodexAppServerClient: (
     ...(input.settings.homePath ? { CODEX_HOME: input.settings.homePath } : {}),
   };
   const binaryPath = input.settings.binaryPath || "codex";
-  const args = yield* resolveCodexAppServerArgs({
-    binaryPath,
-    launchArgs: resolveCodexLaunchArgs(input.settings.launchArgs, input.environment),
-    cwd: yield* HostProcess.WorkingDirectory,
-    environment,
-  }).pipe(Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner));
+  const args =
+    input.dialect?.args ??
+    (yield* resolveCodexAppServerArgs({
+      binaryPath,
+      launchArgs: resolveCodexLaunchArgs(input.settings.launchArgs, input.environment),
+      cwd: yield* HostProcess.WorkingDirectory,
+      environment,
+    }).pipe(Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner)));
   const { command, unit } = yield* makeCodexAppServerSpawnCommand({
     command: binaryPath,
     args,
@@ -2180,19 +2155,20 @@ export const openCodexAppServerClient: (
     Effect.mapError(
       (cause) =>
         new ProviderAdapter.ProviderAdapterOpenSessionError({
-          driver: CODEX_PROVIDER,
+          driver: input.dialect?.driver ?? CODEX_PROVIDER,
           providerSessionId: input.providerSessionId,
           cause,
         }),
     ),
   );
-  yield* trackAgentProcess(agentScope, scope, handle.pid, "codex");
+  yield* trackAgentProcess(agentScope, scope, handle.pid, input.dialect?.driver ?? "codex");
   if (unit !== undefined) yield* agentScope.hold(unit, handle.pid);
   // Its shells carry each thread's T3CODE_THREAD_ID, so port discovery reads listeners' threads.
   yield* Effect.acquireRelease(Effect.sync(portDiscovery.trackAgent), (release) =>
     Effect.sync(release),
   );
   const protocolLogger = makeCodexAppServerProtocolLogger({
+    driver: input.dialect?.driver,
     nativeEventLogger,
     providerSessionId: input.providerSessionId,
   });
@@ -2238,7 +2214,7 @@ export const createCodexAdapter = Effect.fn("CodexAdapter.createCodexAdapter")(f
     Pick<CodexAdapterOptions, "viewedIdlePolicy">,
   hooks: Pick<
     CodexAdapterOptions,
-    "onUsageLimits" | "resolveRuntime" | "compatibility" | "models"
+    "onUsageLimits" | "resolveRuntime" | "compatibility" | "models" | "dialect"
   > = {},
 ) {
   const clientFactory = yield* CodexAppServerClientFactory;
@@ -2294,6 +2270,7 @@ export const createCodexAdapter = Effect.fn("CodexAdapter.createCodexAdapter")(f
 }, Effect.provide(CodexSampleUsage.layer));
 
 export interface CodexAdapterOptions {
+  readonly dialect?: CodexAppServerClientOpenInput["dialect"];
   readonly sampleUsage: CodexSampleUsage.CodexSampleUsage["Service"];
   readonly viewedIdlePolicy?: () => ProviderAdapter.ViewedIdlePolicy;
   readonly instanceId: ProviderInstanceId;
@@ -2324,6 +2301,38 @@ export interface CodexAdapterOptions {
 export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
   adapterOptions: CodexAdapterOptions,
 ) {
+  const sessionDriver = adapterOptions.dialect?.driver ?? CODEX_PROVIDER;
+  function codexNativeItemRef(nativeItemId: string) {
+    return {
+      driver: sessionDriver,
+      nativeId: nativeItemId,
+      strength: "strong" as const,
+    };
+  }
+
+  function toProtocolError(
+    detail: string,
+    payload?: unknown,
+  ): ProviderAdapter.ProviderAdapterProtocolError {
+    return new ProviderAdapter.ProviderAdapterProtocolError({
+      driver: sessionDriver,
+      detail,
+      ...(payload === undefined ? {} : { payload }),
+    });
+  }
+
+  const getNativeThreadId = Effect.fn("CodexAdapter.getNativeThreadId")(function* (
+    providerThread: OrchestrationV2ProviderThread,
+  ) {
+    const nativeThreadId = providerThread.nativeThreadRef?.nativeId;
+    if (nativeThreadId === undefined || nativeThreadId === null) {
+      return yield* toProtocolError(
+        `Provider thread ${providerThread.id} is missing a native Codex thread id.`,
+      );
+    }
+    return nativeThreadId;
+  });
+
   const mcpSessions = yield* McpProviderSessions.McpProviderSessions;
   const serverSettings = yield* ServerSettings.ServerSettingsService;
   // The elicitation handler shows T3 Code's own requests and passes on the person's answer to each.
@@ -2344,7 +2353,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
   const continuationRequests = adapterOptions.continuationRequests;
   return ProviderAdapter.ProviderAdapter.of({
     instanceId: adapterOptions.instanceId,
-    driver: CODEX_PROVIDER,
+    driver: sessionDriver,
     checksVersionAtHandshake: adapterOptions.compatibility !== undefined,
     requiresInstallationWhileRunning: true,
     viewedIdlePolicy: adapterOptions.viewedIdlePolicy ?? codexViewedIdlePolicy,
@@ -2364,13 +2373,14 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                 Effect.mapError(
                   (cause) =>
                     new ProviderAdapter.ProviderAdapterOpenSessionError({
-                      driver: CODEX_PROVIDER,
+                      driver: sessionDriver,
                       providerSessionId: input.providerSessionId,
                       cause,
                     }),
                 ),
               );
         const client = yield* clientFactory.open({
+          dialect: adapterOptions.dialect,
           instanceId: adapterOptions.instanceId,
           threadId: input.threadId,
           providerSessionId: input.providerSessionId,
@@ -2463,7 +2473,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                   duration: CODEX_INITIALIZE_TIMEOUT,
                   orElse: () => {
                     const error = new ProviderAdapter.ProviderAdapterEventStreamError({
-                      driver: CODEX_PROVIDER,
+                      driver: sessionDriver,
                       providerSessionId: input.providerSessionId,
                       cause: `Codex app-server did not answer initialize within ${CODEX_INITIALIZE_TIMEOUT}.`,
                     });
@@ -2510,7 +2520,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             return Queue.fail(
               events,
               new ProviderAdapter.ProviderAdapterEventStreamError({
-                driver: CODEX_PROVIDER,
+                driver: sessionDriver,
                 providerSessionId: input.providerSessionId,
                 cause,
               }),
@@ -2552,6 +2562,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
           );
         const now = yield* DateTime.now;
         const session = providerSession({
+          driver: sessionDriver,
           providerSessionId: input.providerSessionId,
           providerInstanceId: adapterOptions.instanceId,
           cwd: input.runtimePolicy.cwd,
@@ -2898,7 +2909,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
           reportedStartupPhase = next;
           yield* emitProviderEvent({
             type: "provider_session.updated",
-            driver: CODEX_PROVIDER,
+            driver: sessionDriver,
             providerSession: withStartupPhase({ ...session, updatedAt: yield* DateTime.now }),
           });
         });
@@ -2927,6 +2938,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
           ) {
             if (
               isDelegatedAppThread(context.input.appThread) ||
+              adapterOptions.dialect !== undefined ||
               !(yield* promptSuggestionsEnabled)
             ) {
               return;
@@ -2964,7 +2976,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             if (suggestion === null) return;
             yield* emitProviderEvent({
               type: "prompt_suggestion.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               threadId: context.projectionThreadId,
               runId: context.input.runId,
               text: suggestion,
@@ -2983,7 +2995,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             state.pending = pending;
             yield* emitProviderEvent({
               type: "background_work.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               providerTurnId: context.providerTurnId,
               pending,
             });
@@ -3033,7 +3045,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
           rootProviderThreads.set(nativeThreadId, updated);
           yield* emitProviderEvent({
             type: "provider_thread.updated",
-            driver: CODEX_PROVIDER,
+            driver: sessionDriver,
             providerThread: updated,
             ...(sessionScoped ? { sessionScoped: true } : {}),
           });
@@ -3065,7 +3077,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             const signIn = needsAuth || (yield* gatewaySignInRequired(threadId, name));
             const providerThreadId =
               root?.id ??
-              idAllocator.derive.providerThread({ driver: CODEX_PROVIDER, nativeThreadId });
+              idAllocator.derive.providerThread({ driver: sessionDriver, nativeThreadId });
             yield* mcpSessions.reportStartup(threadId, adapterOptions.instanceId, name, {
               // Codex splits config override keys on every dot.
               canDisable: !name.includes("."),
@@ -3103,7 +3115,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
           context.recoveredProviderRetries = (context.recoveredProviderRetries ?? 0) + 1;
           yield* emitProviderEvent({
             type: "turn_item.updated",
-            driver: CODEX_PROVIDER,
+            driver: sessionDriver,
             turnItem: codexRetryTurnItem(context, providerRetry, "completed", updatedAt),
           }).pipe(Effect.withSpan("CodexAdapter.completeProviderRetry"));
         });
@@ -3124,7 +3136,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             yield* reportStartupPhase();
           }
           const providerTurnId = idAllocator.derive.providerTurn({
-            driver: CODEX_PROVIDER,
+            driver: sessionDriver,
             nativeTurnId: input.nativeTurnId,
           });
           const context: ActiveCodexTurnContext = {
@@ -3199,7 +3211,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
           }
           yield* emitProviderEvent({
             type: "provider_turn.updated",
-            driver: CODEX_PROVIDER,
+            driver: sessionDriver,
             threadId: input.turnInput.threadId,
             providerTurn: {
               id: providerTurnId,
@@ -3207,7 +3219,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               nodeId: input.turnInput.rootNodeId,
               runAttemptId: input.turnInput.attemptId,
               nativeTurnRef: {
-                driver: CODEX_PROVIDER,
+                driver: sessionDriver,
                 nativeId: input.nativeTurnId,
                 strength: "strong",
               },
@@ -3283,10 +3295,10 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
         const undeliveredResults = new Set<OrchestrationV2TurnItem>();
         const queueToolCompletion = ({ node, turnItem, sessionScoped }: ToolCompletion) => {
           const rejected = Queue.offerAllUnsafe(events, [
-            { type: "node.updated", driver: CODEX_PROVIDER, node },
+            { type: "node.updated", driver: sessionDriver, node },
             {
               type: "turn_item.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               turnItem,
               ...(sessionScoped ? { sessionScoped: true } : {}),
             },
@@ -3463,11 +3475,11 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
           for (const tracked of items.values()) {
             if (only !== undefined && !only.has(tracked.id)) continue;
             const nodeId = idAllocator.derive.nodeFromProviderItem({
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               nativeItemId: tracked.id,
             });
             const turnItemId = idAllocator.derive.turnItemFromProviderItem({
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               nativeItemId: tracked.id,
             });
             const { ordinal, startedAt } = yield* resolveItemPosition(context, tracked.id);
@@ -3511,12 +3523,12 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             };
             yield* emitProviderEvent({
               type: "node.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               node,
             });
             yield* emitProviderEvent({
               type: "turn_item.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               turnItem,
             });
           }
@@ -3663,7 +3675,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             const artifacts = yield* buildDynamicToolArtifacts(context, tracked);
             yield* emitProviderEvent({
               type: "node.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               node: {
                 ...artifacts.node,
                 status,
@@ -3672,7 +3684,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             });
             yield* emitProviderEvent({
               type: "turn_item.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               turnItem: {
                 ...artifacts.turnItem,
                 status,
@@ -3732,10 +3744,10 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
           const { ordinal, startedAt } = yield* resolveItemPosition(context, nativeItemId);
           yield* emitProviderEvent({
             type: "turn_item.updated",
-            driver: CODEX_PROVIDER,
+            driver: sessionDriver,
             turnItem: {
               id: idAllocator.derive.turnItemFromProviderItem({
-                driver: CODEX_PROVIDER,
+                driver: sessionDriver,
                 nativeItemId,
               }),
               threadId: context.projectionThreadId,
@@ -3817,12 +3829,12 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
 
             yield* emitProviderEvent({
               type: "subagent.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               subagent: task,
             });
             yield* emitProviderEvent({
               type: "turn_item.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               turnItem: {
                 id: input.subagent.turnItemId,
                 threadId: task.threadId,
@@ -3917,7 +3929,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               ancestor = ancestor.subagent?.parentContext;
             }
             const providerTurnId = idAllocator.derive.providerTurn({
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               nativeTurnId: turn.nativeTurnId,
             });
             const providerTurnOrdinal = yield* nextProviderTurnOrdinal(
@@ -3928,7 +3940,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               providerTurnOrdinal === 1
                 ? subagent.childRootNodeId
                 : idAllocator.derive.nodeFromProviderItem({
-                    driver: CODEX_PROVIDER,
+                    driver: sessionDriver,
                     nativeItemId: `${turn.nativeTurnId}:thread-root`,
                   });
             const activeContext: ActiveCodexTurnContext = {
@@ -3969,7 +3981,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             const now = yield* DateTime.now;
             yield* emitProviderEvent({
               type: "provider_thread.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               providerThread: {
                 ...subagent.providerThread,
                 status: "active",
@@ -3978,7 +3990,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             });
             yield* emitProviderEvent({
               type: "provider_turn.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               threadId: subagent.childThreadId,
               providerTurn: {
                 id: providerTurnId,
@@ -3986,7 +3998,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                 nodeId: providerNodeId,
                 runAttemptId: null,
                 nativeTurnRef: {
-                  driver: CODEX_PROVIDER,
+                  driver: sessionDriver,
                   nativeId: turn.nativeTurnId,
                   strength: "strong",
                 },
@@ -3998,7 +4010,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             });
             yield* emitProviderEvent({
               type: "node.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               node: {
                 id: providerNodeId,
                 threadId: subagent.childThreadId,
@@ -4088,7 +4100,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
           };
           yield* emitProviderEvent({
             type: "subagent.updated",
-            driver: CODEX_PROVIDER,
+            driver: sessionDriver,
             subagent: subagent.task,
           });
         });
@@ -4122,30 +4134,30 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
 
             const now = yield* DateTime.now;
             const subagentNodeId = idAllocator.derive.nodeFromProviderItem({
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               nativeItemId: input.nativeItemId,
             });
             const childRootNodeId = idAllocator.derive.nodeFromProviderItem({
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               nativeItemId: `${input.nativeItemId}:thread-root`,
             });
             const childThreadId = idAllocator.derive.subagentThread({
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               nativeThreadId: input.nativeThreadId,
             });
             const turnItemOrdinal = yield* resolveItemOrdinal(input.context, input.nativeItemId);
             const providerThread = {
               id: idAllocator.derive.providerThread({
-                driver: CODEX_PROVIDER,
+                driver: sessionDriver,
                 nativeThreadId: input.nativeThreadId,
               }),
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               providerInstanceId: input.context.input.modelSelection.instanceId,
               providerSessionId: input.context.providerThread.providerSessionId,
               appThreadId: childThreadId,
               ownerNodeId: null,
               nativeThreadRef: {
-                driver: CODEX_PROVIDER,
+                driver: sessionDriver,
                 nativeId: input.nativeThreadId,
                 strength: "strong" as const,
               },
@@ -4169,7 +4181,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               parentNodeId: input.context.itemParentNodeId,
               origin: "provider_native",
               createdBy: "agent",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               providerInstanceId: input.context.input.modelSelection.instanceId,
               providerThreadId: providerThread.id,
               childThreadId,
@@ -4223,7 +4235,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               nativeTurnIds: new Set<string>(),
               startedAt: now,
               turnItemId: idAllocator.derive.turnItemFromProviderItem({
-                driver: CODEX_PROVIDER,
+                driver: sessionDriver,
                 nativeItemId: input.nativeItemId,
               }),
               turnItemOrdinal,
@@ -4255,13 +4267,13 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             pendingMcpStartup.delete(input.nativeThreadId);
             yield* emitProviderEvent({
               type: "app_thread.created",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               appThread: childThread,
               ...(input.resumed === true ? { createOnly: true } : {}),
             });
             yield* emitProviderEvent({
               type: "node.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               node: {
                 id: subagentNodeId,
                 threadId: input.context.projectionThreadId,
@@ -4284,7 +4296,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             if (input.resumed !== true)
               yield* emitProviderEvent({
                 type: "node.updated",
-                driver: CODEX_PROVIDER,
+                driver: sessionDriver,
                 node: {
                   id: childRootNodeId,
                   threadId: childThreadId,
@@ -4305,7 +4317,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               });
             yield* emitProviderEvent({
               type: "provider_thread.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               providerThread,
             });
             if (input.emitInitialPrompt && input.prompt.length > 0) {
@@ -4313,11 +4325,11 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               const promptArtifacts = makeSubagentConversationArtifacts({
                 senderThreadId: input.context.projectionThreadId,
                 messageId: idAllocator.derive.messageFromProviderItem({
-                  driver: CODEX_PROVIDER,
+                  driver: sessionDriver,
                   nativeItemId: promptNativeItemId,
                 }),
                 turnItemId: idAllocator.derive.turnItemFromProviderItem({
-                  driver: CODEX_PROVIDER,
+                  driver: sessionDriver,
                   nativeItemId: promptNativeItemId,
                 }),
                 threadId: childThreadId,
@@ -4332,12 +4344,12 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               });
               yield* emitProviderEvent({
                 type: "message.updated",
-                driver: CODEX_PROVIDER,
+                driver: sessionDriver,
                 message: promptArtifacts.message,
               });
               yield* emitProviderEvent({
                 type: "turn_item.updated",
-                driver: CODEX_PROVIDER,
+                driver: sessionDriver,
                 turnItem: promptArtifacts.turnItem,
               });
             }
@@ -4520,7 +4532,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             const planId = yield* idAllocator.allocate.plan({
               threadId: context.projectionThreadId,
               ...(context.projectionRunId === null ? {} : { runId: context.projectionRunId }),
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
             });
             yield* Ref.update(planIds, (current) => {
               const updated = new Map(current);
@@ -4544,7 +4556,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             Effect.mapError(
               (cause) =>
                 new ProviderAdapter.ProviderAdapterProtocolError({
-                  driver: CODEX_PROVIDER,
+                  driver: sessionDriver,
                   detail: `Failed to read attachment '${attachment.id}'.`,
                   reason: "attachment_unreadable",
                   payload: cause,
@@ -4647,16 +4659,16 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                 ? "completed"
                 : "running";
           const nodeId = idAllocator.derive.nodeFromProviderItem({
-            driver: CODEX_PROVIDER,
+            driver: sessionDriver,
             nativeItemId: item.id,
           });
           const { ordinal, startedAt } = yield* resolveItemPosition(context, item.id);
           const messageId = idAllocator.derive.messageFromProviderItem({
-            driver: CODEX_PROVIDER,
+            driver: sessionDriver,
             nativeItemId: item.id,
           });
           const turnItemId = idAllocator.derive.turnItemFromProviderItem({
-            driver: CODEX_PROVIDER,
+            driver: sessionDriver,
             nativeItemId: item.id,
           });
           const node: OrchestrationV2ExecutionNode = {
@@ -4743,7 +4755,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               const nativeItemRef = codexNativeItemRef(part.nativeItemId);
               yield* emitProviderEvent({
                 type: "node.updated",
-                driver: CODEX_PROVIDER,
+                driver: sessionDriver,
                 node: {
                   ...artifacts.node,
                   kind: "reasoning",
@@ -4753,7 +4765,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               });
               yield* emitProviderEvent({
                 type: "turn_item.updated",
-                driver: CODEX_PROVIDER,
+                driver: sessionDriver,
                 turnItem: {
                   ...item,
                   type: "reasoning",
@@ -4859,19 +4871,19 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               );
               yield* emitProviderEvent({
                 type: "node.updated",
-                driver: CODEX_PROVIDER,
+                driver: sessionDriver,
                 node: artifacts.node,
               });
               if (update.completed && !update.discarded) {
                 yield* emitProviderEvent({
                   type: "message.updated",
-                  driver: CODEX_PROVIDER,
+                  driver: sessionDriver,
                   message: artifacts.message,
                 });
               }
               yield* emitProviderEvent({
                 type: "turn_item.updated",
-                driver: CODEX_PROVIDER,
+                driver: sessionDriver,
                 turnItem: artifacts.turnItem,
               });
               if (finalAnswerItem && update.completed && !update.discarded) {
@@ -4913,11 +4925,11 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             const artifacts = makeSubagentConversationArtifacts({
               senderThreadId: context.subagent.parentContext.projectionThreadId,
               messageId: idAllocator.derive.messageFromProviderItem({
-                driver: CODEX_PROVIDER,
+                driver: sessionDriver,
                 nativeItemId: item.id,
               }),
               turnItemId: idAllocator.derive.turnItemFromProviderItem({
-                driver: CODEX_PROVIDER,
+                driver: sessionDriver,
                 nativeItemId: item.id,
               }),
               threadId: context.projectionThreadId,
@@ -4932,12 +4944,12 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             });
             yield* emitProviderEvent({
               type: "message.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               message: artifacts.message,
             });
             yield* emitProviderEvent({
               type: "turn_item.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               turnItem: artifacts.turnItem,
             });
             return true;
@@ -4957,11 +4969,11 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
           const status = codexItemStatus(item.status);
           const completedAt = status.completed ? updatedAt : null;
           const nodeId = idAllocator.derive.nodeFromProviderItem({
-            driver: CODEX_PROVIDER,
+            driver: sessionDriver,
             nativeItemId: item.id,
           });
           const turnItemId = idAllocator.derive.turnItemFromProviderItem({
-            driver: CODEX_PROVIDER,
+            driver: sessionDriver,
             nativeItemId: item.id,
           });
           const { ordinal, startedAt } = yield* resolveItemPosition(context, item.id);
@@ -5036,11 +5048,11 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             const status = codexItemStatus(item.status);
             const completedAt = status.completed ? updatedAt : null;
             const nodeId = idAllocator.derive.nodeFromProviderItem({
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               nativeItemId: item.id,
             });
             const turnItemId = idAllocator.derive.turnItemFromProviderItem({
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               nativeItemId: item.id,
             });
             const { ordinal, startedAt } = yield* resolveItemPosition(context, item.id);
@@ -5106,11 +5118,11 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             const updatedAt = input.updatedAt ?? (yield* DateTime.now);
             const completedAt = input.status === "running" ? null : updatedAt;
             const nodeId = idAllocator.derive.nodeFromProviderItem({
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               nativeItemId: input.item.id,
             });
             const turnItemId = idAllocator.derive.turnItemFromProviderItem({
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               nativeItemId: input.item.id,
             });
             const { ordinal, startedAt } = yield* resolveItemPosition(input.context, input.item.id);
@@ -5161,11 +5173,11 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             const status = codexItemStatus(item.status);
             const completedAt = status.completed ? updatedAt : null;
             const nodeId = idAllocator.derive.nodeFromProviderItem({
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               nativeItemId: item.id,
             });
             const turnItemId = idAllocator.derive.turnItemFromProviderItem({
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               nativeItemId: item.id,
             });
             const { ordinal, startedAt } = yield* resolveItemPosition(context, item.id);
@@ -5236,12 +5248,12 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             });
             yield* emitProviderEvent({
               type: "node.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               node: { ...artifacts.node, ...(cancelled ? { status: "cancelled" } : {}) },
             });
             yield* emitProviderEvent({
               type: "turn_item.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               turnItem: {
                 ...artifacts.turnItem,
                 title: "Generate image",
@@ -5401,11 +5413,11 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
           const completedAt = ended ? updatedAt : null;
           const planId = yield* resolvePlanId(input.context, input.nativeItemId);
           const nodeId = idAllocator.derive.nodeFromProviderItem({
-            driver: CODEX_PROVIDER,
+            driver: sessionDriver,
             nativeItemId: input.nativeItemId,
           });
           const turnItemId = idAllocator.derive.turnItemFromProviderItem({
-            driver: CODEX_PROVIDER,
+            driver: sessionDriver,
             nativeItemId: input.nativeItemId,
           });
           const { ordinal, startedAt } = yield* resolveItemPosition(
@@ -5482,17 +5494,17 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               });
               yield* emitProviderEvent({
                 type: "node.updated",
-                driver: CODEX_PROVIDER,
+                driver: sessionDriver,
                 node: artifacts.node,
               });
               yield* emitProviderEvent({
                 type: "plan.updated",
-                driver: CODEX_PROVIDER,
+                driver: sessionDriver,
                 plan: artifacts.plan,
               });
               yield* emitProviderEvent({
                 type: "turn_item.updated",
-                driver: CODEX_PROVIDER,
+                driver: sessionDriver,
                 turnItem: artifacts.turnItem,
               });
             }, Effect.orDie),
@@ -5511,11 +5523,11 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             const completedAt = input.completed === true ? updatedAt : null;
             const planId = yield* resolvePlanId(input.context, input.nativeItemId);
             const nodeId = idAllocator.derive.nodeFromProviderItem({
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               nativeItemId: input.nativeItemId,
             });
             const turnItemId = idAllocator.derive.turnItemFromProviderItem({
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               nativeItemId: input.nativeItemId,
             });
             const { ordinal, startedAt } = yield* resolveItemPosition(
@@ -5592,7 +5604,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
           const parentNodeId =
             subagent?.subagentNodeId ??
             idAllocator.derive.nodeFromProviderItem({
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               nativeItemId: input.nativeItemId,
             });
           const ordinal = yield* resolveItemOrdinal(
@@ -5600,7 +5612,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             `${input.nativeItemId}:approval:${input.nativeRequestId}`,
           );
           const requestId = yield* idAllocator.allocate.runtimeRequest({
-            driver: CODEX_PROVIDER,
+            driver: sessionDriver,
             providerTurnId: owner.providerTurnId,
             nativeRequestId: input.nativeRequestId,
           });
@@ -5633,7 +5645,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             nodeId,
             providerTurnId: owner.providerTurnId,
             nativeRequestRef: {
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               nativeId: input.nativeRequestId,
               strength: "strong",
             },
@@ -5686,7 +5698,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
         }) {
           const createdAt = yield* DateTime.now;
           const requestId = yield* idAllocator.allocate.runtimeRequest({
-            driver: CODEX_PROVIDER,
+            driver: sessionDriver,
             providerTurnId: input.context.providerTurnId,
             nativeRequestId: input.nativeRequestId,
           });
@@ -5713,11 +5725,11 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               })) ?? [],
           }));
           const nodeId = idAllocator.derive.nodeFromProviderItem({
-            driver: CODEX_PROVIDER,
+            driver: sessionDriver,
             nativeItemId: input.nativeItemId,
           });
           const turnItemId = idAllocator.derive.turnItemFromProviderItem({
-            driver: CODEX_PROVIDER,
+            driver: sessionDriver,
             nativeItemId: input.nativeItemId,
           });
           const ordinal = yield* resolveItemOrdinal(input.context, input.nativeItemId);
@@ -5743,7 +5755,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             nodeId,
             providerTurnId: input.context.providerTurnId,
             nativeRequestRef: {
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               nativeId: input.nativeRequestId,
               strength: "strong",
             },
@@ -5803,10 +5815,10 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             if (context === undefined) return;
             yield* emitProviderEvent({
               type: "command_output.delta",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               threadId: context.projectionThreadId,
               itemId: idAllocator.derive.turnItemFromProviderItem({
-                driver: CODEX_PROVIDER,
+                driver: sessionDriver,
                 nativeItemId: payload.itemId,
               }),
               chunk: payload.delta,
@@ -5863,17 +5875,17 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             });
             yield* emitProviderEvent({
               type: "node.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               node: artifacts.node,
             });
             yield* emitProviderEvent({
               type: "plan.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               plan: artifacts.plan,
             });
             yield* emitProviderEvent({
               type: "turn_item.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               turnItem: artifacts.turnItem,
             });
           }).pipe(Effect.orDie),
@@ -5898,7 +5910,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               );
               yield* emitProviderEvent({
                 type: "turn_item.updated",
-                driver: CODEX_PROVIDER,
+                driver: sessionDriver,
                 turnItem: updated,
               });
             }
@@ -5944,7 +5956,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             const now = yield* DateTime.now;
             yield* emitProviderEvent({
               type: "provider_turn.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               threadId: context.projectionThreadId,
               providerTurn: {
                 id: context.providerTurnId,
@@ -5952,7 +5964,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                 nodeId: context.providerNodeId,
                 runAttemptId: context.subagent === null ? context.input.attemptId : null,
                 nativeTurnRef: {
-                  driver: CODEX_PROVIDER,
+                  driver: sessionDriver,
                   nativeId: payload.turnId,
                   strength: "strong",
                 },
@@ -6083,7 +6095,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               goalHolds.delete(payload.threadId);
               yield* emitProviderEvent({
                 type: "provider_turn.updated",
-                driver: CODEX_PROVIDER,
+                driver: sessionDriver,
                 threadId: goalHold.context.projectionThreadId,
                 providerTurn: goalHold.completedTurn,
               });
@@ -6277,7 +6289,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             yield* watchProviderRetry(context, state);
             yield* emitProviderEvent({
               type: "turn_item.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               turnItem: codexRetryTurnItem(context, state, "running", updatedAt),
             });
           }).pipe(Effect.orDie),
@@ -6298,10 +6310,10 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
           else context.runningCompactionItemIds.delete(nativeItemId);
           yield* emitProviderEvent({
             type: "turn_item.updated",
-            driver: CODEX_PROVIDER,
+            driver: sessionDriver,
             turnItem: {
               id: idAllocator.derive.turnItemFromProviderItem({
-                driver: CODEX_PROVIDER,
+                driver: sessionDriver,
                 nativeItemId,
               }),
               threadId: context.projectionThreadId,
@@ -6313,7 +6325,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               parentItemId: null,
               ordinal,
               type: "compaction",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               status,
               title:
                 status === "running"
@@ -6500,12 +6512,12 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               const artifacts = yield* buildCommandExecutionArtifacts(context, payload.item);
               yield* emitProviderEvent({
                 type: "node.updated",
-                driver: CODEX_PROVIDER,
+                driver: sessionDriver,
                 node: artifacts.node,
               });
               yield* emitProviderEvent({
                 type: "turn_item.updated",
-                driver: CODEX_PROVIDER,
+                driver: sessionDriver,
                 turnItem: artifacts.turnItem,
               });
               yield* reportSubagentProgress(context, payload.item.command);
@@ -6519,12 +6531,12 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               const artifacts = yield* buildDynamicToolArtifacts(context, payload.item);
               yield* emitProviderEvent({
                 type: "node.updated",
-                driver: CODEX_PROVIDER,
+                driver: sessionDriver,
                 node: artifacts.node,
               });
               yield* emitProviderEvent({
                 type: "turn_item.updated",
-                driver: CODEX_PROVIDER,
+                driver: sessionDriver,
                 turnItem: artifacts.turnItem,
               });
               if (artifacts.turnItem.type === "dynamic_tool") {
@@ -6548,12 +6560,12 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             });
             yield* emitProviderEvent({
               type: "node.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               node: artifacts.node,
             });
             yield* emitProviderEvent({
               type: "turn_item.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               turnItem: artifacts.turnItem,
             });
           }).pipe(Effect.orDie, turnTerminalizationPermit.withPermits(1)),
@@ -6683,7 +6695,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                     yield* continuationRequests.offer({
                       threadId: context.projectionThreadId,
                       providerThreadId: context.providerThread.id,
-                      driver: CODEX_PROVIDER,
+                      driver: sessionDriver,
                       // Codex starts a new turn from this text, so nothing is buffered.
                       delivery: "message_text",
                       detail: codexBackgroundCommandDetail(item),
@@ -6745,12 +6757,12 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               }
               yield* emitProviderEvent({
                 type: "node.updated",
-                driver: CODEX_PROVIDER,
+                driver: sessionDriver,
                 node: artifacts.node,
               });
               yield* emitProviderEvent({
                 type: "turn_item.updated",
-                driver: CODEX_PROVIDER,
+                driver: sessionDriver,
                 turnItem: artifacts.turnItem,
               });
               return;
@@ -6765,12 +6777,12 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               });
               yield* emitProviderEvent({
                 type: "node.updated",
-                driver: CODEX_PROVIDER,
+                driver: sessionDriver,
                 node: artifacts.node,
               });
               yield* emitProviderEvent({
                 type: "turn_item.updated",
-                driver: CODEX_PROVIDER,
+                driver: sessionDriver,
                 turnItem: artifacts.turnItem,
               });
               return;
@@ -6836,12 +6848,12 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               });
               yield* emitProviderEvent({
                 type: "node.updated",
-                driver: CODEX_PROVIDER,
+                driver: sessionDriver,
                 node: artifacts.node,
               });
               yield* emitProviderEvent({
                 type: "turn_item.updated",
-                driver: CODEX_PROVIDER,
+                driver: sessionDriver,
                 turnItem: { ...artifacts.turnItem, viewedImagePath: payload.item.path },
               });
               return;
@@ -6866,17 +6878,17 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               });
               yield* emitProviderEvent({
                 type: "node.updated",
-                driver: CODEX_PROVIDER,
+                driver: sessionDriver,
                 node: artifacts.node,
               });
               yield* emitProviderEvent({
                 type: "turn_item.updated",
-                driver: CODEX_PROVIDER,
+                driver: sessionDriver,
                 turnItem: artifacts.turnItem,
               });
               yield* emitProviderEvent({
                 type: "runtime_request.updated",
-                driver: CODEX_PROVIDER,
+                driver: sessionDriver,
                 threadId: artifacts.node.threadId,
                 runtimeRequest: artifacts.request,
               });
@@ -7001,17 +7013,17 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             });
             yield* emitProviderEvent({
               type: "node.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               node: artifacts.node,
             });
             yield* emitProviderEvent({
               type: "turn_item.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               turnItem: artifacts.turnItem,
             });
             yield* emitProviderEvent({
               type: "runtime_request.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               threadId: artifacts.node.threadId,
               runtimeRequest: artifacts.request,
             });
@@ -7074,17 +7086,17 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             });
             yield* emitProviderEvent({
               type: "node.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               node: artifacts.node,
             });
             yield* emitProviderEvent({
               type: "turn_item.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               turnItem: artifacts.turnItem,
             });
             yield* emitProviderEvent({
               type: "runtime_request.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               threadId: artifacts.node.threadId,
               runtimeRequest: artifacts.request,
             });
@@ -7138,17 +7150,17 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             });
             yield* emitProviderEvent({
               type: "node.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               node: artifacts.node,
             });
             yield* emitProviderEvent({
               type: "turn_item.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               turnItem: artifacts.turnItem,
             });
             yield* emitProviderEvent({
               type: "runtime_request.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               threadId: artifacts.node.threadId,
               runtimeRequest: artifacts.request,
             });
@@ -7271,17 +7283,17 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             });
             yield* emitProviderEvent({
               type: "node.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               node: artifacts.node,
             });
             yield* emitProviderEvent({
               type: "turn_item.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               turnItem: artifacts.turnItem,
             });
             yield* emitProviderEvent({
               type: "runtime_request.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               threadId: artifacts.node.threadId,
               runtimeRequest: artifacts.request,
             });
@@ -7371,17 +7383,17 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             });
             yield* emitProviderEvent({
               type: "node.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               node: artifacts.node,
             });
             yield* emitProviderEvent({
               type: "turn_item.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               turnItem: artifacts.turnItem,
             });
             yield* emitProviderEvent({
               type: "runtime_request.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               threadId: artifacts.node.threadId,
               runtimeRequest: artifacts.request,
             });
@@ -7440,17 +7452,17 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             });
             yield* emitProviderEvent({
               type: "node.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               node: artifacts.node,
             });
             yield* emitProviderEvent({
               type: "turn_item.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               turnItem: artifacts.turnItem,
             });
             yield* emitProviderEvent({
               type: "runtime_request.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               threadId: artifacts.node.threadId,
               runtimeRequest: artifacts.request,
             });
@@ -7500,17 +7512,17 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             });
             yield* emitProviderEvent({
               type: "node.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               node: artifacts.node,
             });
             yield* emitProviderEvent({
               type: "turn_item.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               turnItem: artifacts.turnItem,
             });
             yield* emitProviderEvent({
               type: "runtime_request.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               threadId: artifacts.node.threadId,
               runtimeRequest: artifacts.request,
             });
@@ -7595,7 +7607,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               const failureItemId = codexFailureItemId(input.context);
               return {
                 type: "turn.terminal",
-                driver: CODEX_PROVIDER,
+                driver: sessionDriver,
                 providerThreadId: input.context.providerThread.id,
                 providerTurnId: input.context.providerTurnId,
                 runOrdinal: input.context.input.runOrdinal,
@@ -7626,7 +7638,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             }
             return {
               type: "turn.terminal",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               providerThreadId: input.context.providerThread.id,
               providerTurnId: input.context.providerTurnId,
               runOrdinal: input.context.input.runOrdinal,
@@ -7678,7 +7690,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
           if (current.status === "failed" && current.failure.class === "usage_limit") {
             const item = makeProviderFailureTurnItem({
               ...(current.failureItemId === undefined ? {} : { id: current.failureItemId }),
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               threadId: context.input.threadId,
               runId: context.input.runId,
               nodeId: context.input.rootNodeId,
@@ -7875,7 +7887,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
         ) {
           yield* emitProviderEvent({
             type: "provider_turn.updated",
-            driver: CODEX_PROVIDER,
+            driver: sessionDriver,
             threadId: hold.context.projectionThreadId,
             providerTurn: hold.completedTurn,
           });
@@ -7951,17 +7963,17 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
           const artifacts = yield* buildAgentMessageArtifacts(context, message, true);
           yield* emitProviderEvent({
             type: "node.updated",
-            driver: CODEX_PROVIDER,
+            driver: sessionDriver,
             node: artifacts.node,
           });
           yield* emitProviderEvent({
             type: "message.updated",
-            driver: CODEX_PROVIDER,
+            driver: sessionDriver,
             message: artifacts.message,
           });
           yield* emitProviderEvent({
             type: "turn_item.updated",
-            driver: CODEX_PROVIDER,
+            driver: sessionDriver,
             turnItem: artifacts.turnItem,
           });
           state.saved.clear();
@@ -8051,7 +8063,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               ) {
                 yield* emitProviderEvent({
                   type: "turn_item.updated",
-                  driver: CODEX_PROVIDER,
+                  driver: sessionDriver,
                   turnItem: codexRetryTurnItem(
                     input.context,
                     providerRetry,
@@ -8120,7 +8132,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                 runAttemptId:
                   input.context.subagent === null ? input.context.input.attemptId : null,
                 nativeTurnRef: {
-                  driver: CODEX_PROVIDER,
+                  driver: sessionDriver,
                   nativeId: input.nativeTurnId,
                   strength: "strong",
                 },
@@ -8143,7 +8155,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               if (!holdsForGoal) {
                 yield* emitProviderEvent({
                   type: "provider_turn.updated",
-                  driver: CODEX_PROVIDER,
+                  driver: sessionDriver,
                   threadId: input.context.projectionThreadId,
                   providerTurn: completedTurn,
                 });
@@ -8151,7 +8163,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               if (input.context.subagent !== null) {
                 yield* emitProviderEvent({
                   type: "node.updated",
-                  driver: CODEX_PROVIDER,
+                  driver: sessionDriver,
                   node: {
                     id: input.context.providerNodeId,
                     threadId: input.context.projectionThreadId,
@@ -8172,7 +8184,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                 });
                 yield* emitProviderEvent({
                   type: "provider_thread.updated",
-                  driver: CODEX_PROVIDER,
+                  driver: sessionDriver,
                   providerThread: {
                     ...input.context.providerThread,
                     status: "idle",
@@ -8181,7 +8193,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                 });
                 yield* emitProviderEvent({
                   type: "node.updated",
-                  driver: CODEX_PROVIDER,
+                  driver: sessionDriver,
                   node: {
                     id: input.context.subagent.subagentNodeId,
                     threadId: input.context.subagent.parentContext.projectionThreadId,
@@ -8226,7 +8238,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                   yield* continuationRequests.offer({
                     threadId: parent.projectionThreadId,
                     providerThreadId: parent.providerThread.id,
-                    driver: CODEX_PROVIDER,
+                    driver: sessionDriver,
                     detail: codexNativeSubagentDetail(task),
                     // The detail is the whole wake; Codex buffers no output for it.
                     delivery: "message_text",
@@ -8264,12 +8276,12 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                 });
                 yield* emitProviderEvent({
                   type: "node.updated",
-                  driver: CODEX_PROVIDER,
+                  driver: sessionDriver,
                   node: artifacts.node,
                 });
                 yield* emitProviderEvent({
                   type: "turn_item.updated",
-                  driver: CODEX_PROVIDER,
+                  driver: sessionDriver,
                   turnItem: artifacts.turnItem,
                 });
               }
@@ -8491,7 +8503,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               );
               yield* emitProviderEvent({
                 type: "turn_item.updated",
-                driver: CODEX_PROVIDER,
+                driver: sessionDriver,
                 turnItem: codexRetryTurnItem(context, state, "running", now),
               });
               yield* Effect.sleep(retryDelayMs).pipe(
@@ -8560,7 +8572,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                           const completedAt = yield* DateTime.now;
                           yield* emitProviderEvent({
                             type: "turn_item.updated",
-                            driver: CODEX_PROVIDER,
+                            driver: sessionDriver,
                             turnItem: codexRetryTurnItem(context, state, status, completedAt),
                           });
                           yield* Deferred.succeed(pending, undefined);
@@ -8662,7 +8674,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             nativeTurnId: nativeId,
             providerThread: turnInput.providerThread,
             providerTurnId: idAllocator.derive.providerTurn({
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               nativeTurnId: nativeId,
             }),
             providerTurnOrdinal: turnInput.providerTurnOrdinal,
@@ -8692,7 +8704,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
           } satisfies OrchestrationV2ProviderTurn;
           yield* emitProviderEvent({
             type: "provider_turn.updated",
-            driver: CODEX_PROVIDER,
+            driver: sessionDriver,
             threadId: turnInput.threadId,
             providerTurn,
           });
@@ -8705,29 +8717,29 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             );
             yield* emitProviderEvent({
               type: "node.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               node: artifacts.node,
             });
             yield* emitProviderEvent({
               type: "message.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               message: artifacts.message,
             });
             yield* emitProviderEvent({
               type: "turn_item.updated",
-              driver: CODEX_PROVIDER,
+              driver: sessionDriver,
               turnItem: artifacts.turnItem,
             });
           }
           yield* emitProviderEvent({
             type: "provider_turn.updated",
-            driver: CODEX_PROVIDER,
+            driver: sessionDriver,
             threadId: turnInput.threadId,
             providerTurn: { ...providerTurn, status: "completed", completedAt: now },
           });
           yield* emitRootTerminal(context, {
             type: "turn.terminal",
-            driver: CODEX_PROVIDER,
+            driver: sessionDriver,
             providerThreadId: turnInput.providerThread.id,
             providerTurnId: context.providerTurnId,
             runOrdinal: turnInput.runOrdinal,
@@ -9088,7 +9100,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               previousTurn.input.attemptId !== turnInput.attemptId
             ) {
               return yield* new ProviderAdapter.ProviderAdapterProtocolError({
-                driver: CODEX_PROVIDER,
+                driver: sessionDriver,
                 detail:
                   "Codex returned a turn belonging to an earlier run. Stop the existing turn before retrying this message.",
               });
@@ -9381,7 +9393,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               Effect.mapError(
                 (cause) =>
                   new ProviderAdapter.ProviderAdapterTurnStartError({
-                    driver: CODEX_PROVIDER,
+                    driver: sessionDriver,
                     threadId: turnInput.threadId,
                     providerThreadId: turnInput.providerThread.id,
                     runId: turnInput.runId,
@@ -9393,7 +9405,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
 
         const mcpAppsError = (detail: string) => (cause: unknown) =>
           new ProviderAdapter.ProviderAdapterProtocolError({
-            driver: CODEX_PROVIDER,
+            driver: sessionDriver,
             detail,
             payload: cause,
           });
@@ -9536,7 +9548,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
 
         const runtime: ProviderAdapter.ProviderAdapterSessionRuntime = {
           instanceId: adapterOptions.instanceId,
-          driver: CODEX_PROVIDER,
+          driver: sessionDriver,
           providerSessionId: input.providerSessionId,
           // Turn start republishes this record, so it carries the step MCP startup is still on.
           get providerSession() {
@@ -9653,6 +9665,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               }),
               Effect.map((response): OrchestrationV2ProviderThread =>
                 providerThreadFromCodexThread({
+                  driver: sessionDriver,
                   appThreadId: threadInput.threadId,
                   idAllocator,
                   ownerNodeId: null,
@@ -9665,7 +9678,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               Effect.mapError(
                 (cause) =>
                   new ProviderAdapter.ProviderAdapterEnsureThreadError({
-                    driver: CODEX_PROVIDER,
+                    driver: sessionDriver,
                     threadId: threadInput.threadId,
                     cause,
                   }),
@@ -9745,7 +9758,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                 providerInstanceId: adapterOptions.instanceId,
                 status: "idle",
                 nativeThreadRef: {
-                  driver: CODEX_PROVIDER,
+                  driver: sessionDriver,
                   nativeId: response.thread.id,
                   strength: "strong",
                 },
@@ -9761,13 +9774,13 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                 Effect.mapError((cause) =>
                   isCodexActiveWriterError(cause)
                     ? new ProviderAdapter.ProviderAdapterThreadInUseError({
-                        driver: CODEX_PROVIDER,
+                        driver: sessionDriver,
                         providerThreadId: threadInput.providerThread.id,
                         detail: CODEX_THREAD_IN_USE_MESSAGE,
                         cause,
                       })
                     : new ProviderAdapter.ProviderAdapterResumeThreadError({
-                        driver: CODEX_PROVIDER,
+                        driver: sessionDriver,
                         providerSessionId: input.providerSessionId,
                         providerThreadId: threadInput.providerThread.id,
                         cause,
@@ -9797,7 +9810,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                 Effect.mapError(
                   (cause) =>
                     new ProviderAdapter.ProviderAdapterTurnStartError({
-                      driver: CODEX_PROVIDER,
+                      driver: sessionDriver,
                       threadId: turnInput.threadId,
                       providerThreadId: turnInput.providerThread.id,
                       runId: turnInput.runId,
@@ -9826,7 +9839,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             Effect.mapError(
               (cause) =>
                 new ProviderAdapter.ProviderAdapterProtocolError({
-                  driver: CODEX_PROVIDER,
+                  driver: sessionDriver,
                   detail: "Failed to inject historical context",
                   cause,
                 }),
@@ -9910,7 +9923,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               Effect.mapError(
                 (cause) =>
                   new ProviderAdapter.ProviderAdapterTurnStartError({
-                    driver: CODEX_PROVIDER,
+                    driver: sessionDriver,
                     threadId: turnInput.threadId,
                     providerThreadId: turnInput.providerThread.id,
                     runId: turnInput.runId,
@@ -9961,7 +9974,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               const pendingSteers = (activeTurn.pendingSteers ??= new Map());
               const pendingSteer = {
                 type: "steer.updated",
-                driver: CODEX_PROVIDER,
+                driver: sessionDriver,
                 threadId: turnInput.threadId,
                 runId: turnInput.runId,
                 messageId: turnInput.message.messageId,
@@ -10011,7 +10024,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                 Effect.mapError(
                   (cause) =>
                     new ProviderAdapter.ProviderAdapterSteerRunError({
-                      driver: CODEX_PROVIDER,
+                      driver: sessionDriver,
                       providerThreadId: turnInput.providerThread.id,
                       providerTurnId: turnInput.providerTurnId,
                       cause,
@@ -10101,7 +10114,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                   cause._tag === "ProviderAdapterProtocolError"
                     ? cause
                     : new ProviderAdapter.ProviderAdapterProtocolError({
-                        driver: CODEX_PROVIDER,
+                        driver: sessionDriver,
                         detail: `Failed to unload Codex thread for provider thread ${unloadInput.providerThread.id}`,
                         cause,
                       }),
@@ -10564,7 +10577,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               );
               if (unconfirmed) {
                 return yield* new ProviderAdapter.ProviderAdapterInterruptTimeoutError({
-                  driver: CODEX_PROVIDER,
+                  driver: sessionDriver,
                   providerThreadId: turnInput.providerThread.id,
                   providerTurnId: turnInput.providerTurnId,
                   timeoutMs: CODEX_STOP_CONFIRM_TIMEOUT_MS,
@@ -10592,7 +10605,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                   cause._tag === "ProviderAdapterInterruptTimeoutError"
                     ? cause
                     : new ProviderAdapter.ProviderAdapterInterruptError({
-                        driver: CODEX_PROVIDER,
+                        driver: sessionDriver,
                         providerThreadId: requestedInput.providerThread.id,
                         providerTurnId: requestedInput.providerTurnId,
                         cause,
@@ -10622,7 +10635,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                     orElse: () =>
                       Effect.fail(
                         new ProviderAdapter.ProviderAdapterInterruptTimeoutError({
-                          driver: CODEX_PROVIDER,
+                          driver: sessionDriver,
                           providerThreadId: requestedInput.providerThread.id,
                           providerTurnId: requestedInput.providerTurnId,
                           timeoutMs: CODEX_STOP_CONFIRM_TIMEOUT_MS,
@@ -10639,7 +10652,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               );
               if (pending === undefined) {
                 return yield* new ProviderAdapter.ProviderAdapterRuntimeRequestResponseError({
-                  driver: CODEX_PROVIDER,
+                  driver: sessionDriver,
                   requestId: requestInput.requestId,
                   cause: toProtocolError(
                     `No pending Codex runtime request ${requestInput.requestId}.`,
@@ -10649,7 +10662,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               if (pending.type === "user_input") {
                 if (requestInput.answers === undefined) {
                   return yield* new ProviderAdapter.ProviderAdapterRuntimeRequestResponseError({
-                    driver: CODEX_PROVIDER,
+                    driver: sessionDriver,
                     requestId: requestInput.requestId,
                     cause: toProtocolError(
                       `Codex user input request ${requestInput.requestId} requires answers.`,
@@ -10661,7 +10674,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               }
               if (requestInput.decision === undefined) {
                 return yield* new ProviderAdapter.ProviderAdapterRuntimeRequestResponseError({
-                  driver: CODEX_PROVIDER,
+                  driver: sessionDriver,
                   requestId: requestInput.requestId,
                   cause: toProtocolError(
                     `Codex ${pending.requestKind} request ${requestInput.requestId} requires an approval decision.`,
@@ -10676,7 +10689,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                   isProviderAdapterRuntimeRequestResponseError(cause)
                     ? cause
                     : new ProviderAdapter.ProviderAdapterRuntimeRequestResponseError({
-                        driver: CODEX_PROVIDER,
+                        driver: sessionDriver,
                         requestId: requestInput.requestId,
                         cause,
                       }),
@@ -10701,7 +10714,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             Effect.mapError(
               (cause) =>
                 new ProviderAdapter.ProviderAdapterProtocolError({
-                  driver: CODEX_PROVIDER,
+                  driver: sessionDriver,
                   detail: "Failed to upload Codex thread feedback.",
                   payload: cause,
                 }),
@@ -10778,7 +10791,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                 isProviderMcpSignInError(cause)
                   ? cause
                   : new ProviderAdapter.ProviderAdapterProtocolError({
-                      driver: CODEX_PROVIDER,
+                      driver: sessionDriver,
                       detail: "Failed to start a Codex MCP sign-in.",
                       payload: cause,
                     }),
@@ -10847,7 +10860,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                 providerThread: {
                   ...threadInput.providerThread,
                   nativeThreadRef: {
-                    driver: CODEX_PROVIDER,
+                    driver: sessionDriver,
                     nativeId: response.thread.id,
                     strength: "strong" as const,
                   },
@@ -10864,7 +10877,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                 Effect.mapError(
                   (cause) =>
                     new ProviderAdapter.ProviderAdapterReadThreadSnapshotError({
-                      driver: CODEX_PROVIDER,
+                      driver: sessionDriver,
                       providerThreadId: threadInput.providerThread.id,
                       cause,
                     }),
@@ -10897,7 +10910,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               );
               if (keptNativeTurnId === null && nativeTurnIds.length === 0) {
                 return yield* new ProviderAdapter.ProviderAdapterRollbackThreadError({
-                  driver: CODEX_PROVIDER,
+                  driver: sessionDriver,
                   providerThreadId: threadInput.providerThread.id,
                   cause: `Cannot roll back Codex thread ${threadId}: no recorded native turn IDs are available for the turns being removed.`,
                 });
@@ -11004,7 +11017,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               );
               if (historyMode !== "paginated") {
                 return yield* new ProviderAdapter.ProviderAdapterRollbackThreadError({
-                  driver: CODEX_PROVIDER,
+                  driver: sessionDriver,
                   providerThreadId: threadInput.providerThread.id,
                   cause: `Cannot roll back Codex thread ${threadId}: the thread uses legacy history, which Codex 0.156 cannot revert.`,
                 });
@@ -11036,7 +11049,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                 providerThread: {
                   ...threadInput.providerThread,
                   nativeThreadRef: {
-                    driver: CODEX_PROVIDER,
+                    driver: sessionDriver,
                     nativeId: response.thread.id,
                     strength: "strong" as const,
                   },
@@ -11054,7 +11067,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                 Effect.mapError(
                   (cause) =>
                     new ProviderAdapter.ProviderAdapterRollbackThreadError({
-                      driver: CODEX_PROVIDER,
+                      driver: sessionDriver,
                       providerThreadId: threadInput.providerThread.id,
                       cause,
                     }),
@@ -11108,7 +11121,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                 Effect.mapError(
                   (cause) =>
                     new ProviderAdapter.ProviderAdapterForkThreadError({
-                      driver: CODEX_PROVIDER,
+                      driver: sessionDriver,
                       providerThreadId: threadInput.sourceProviderThread.id,
                       cause,
                     }),
@@ -11127,7 +11140,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                 );
                 if (historyMode !== "paginated") {
                   return yield* new ProviderAdapter.ProviderAdapterForkThreadError({
-                    driver: CODEX_PROVIDER,
+                    driver: sessionDriver,
                     providerThreadId: threadInput.sourceProviderThread.id,
                     cause: `Cannot fork Codex thread ${threadId} at provider turn ${threadInput.providerTurnId}: the source turn has no native Codex turn reference, and the forked thread uses legacy history which Codex 0.156 cannot revert.`,
                   });
@@ -11139,7 +11152,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                   Effect.mapError(
                     (cause) =>
                       new ProviderAdapter.ProviderAdapterForkThreadError({
-                        driver: CODEX_PROVIDER,
+                        driver: sessionDriver,
                         providerThreadId: threadInput.sourceProviderThread.id,
                         cause,
                       }),
@@ -11147,6 +11160,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                 )).thread;
               }
               return providerThreadFromCodexThread({
+                driver: sessionDriver,
                 appThreadId: threadInput.targetThreadId,
                 idAllocator,
                 ownerNodeId: threadInput.ownerNodeId ?? null,
@@ -11166,7 +11180,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                 Effect.mapError(
                   (cause) =>
                     new ProviderAdapter.ProviderAdapterForkThreadError({
-                      driver: CODEX_PROVIDER,
+                      driver: sessionDriver,
                       providerThreadId: threadInput.sourceProviderThread.id,
                       cause,
                     }),
@@ -11181,7 +11195,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
           Effect.mapError(
             (cause) =>
               new ProviderAdapter.ProviderAdapterOpenSessionError({
-                driver: CODEX_PROVIDER,
+                driver: sessionDriver,
                 providerSessionId: input.providerSessionId,
                 cause,
               }),

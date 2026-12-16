@@ -20,6 +20,7 @@ import {
   type OrchestrationV2RuntimeRequest,
   type ProviderApprovalDecision,
   ProviderInstanceId,
+  ProviderDriverKind,
   ProviderSessionId,
   ProviderSetupError,
   ProviderThreadId,
@@ -651,6 +652,7 @@ const openCodexHarness = Effect.fn("CodexAdapter.test.openCodexHarness")(functio
     readonly scenario?: string;
     readonly client?: FakeCodexClientOptions;
     readonly windowsShellThreads?: Effect.Effect<ReadonlyArray<string>>;
+    readonly dialect?: CodexAdapter.CodexAdapterOptions["dialect"];
     readonly compatibility?: CodexAdapter.CodexAdapterOptions["compatibility"];
     readonly onUsageLimits?: CodexAdapter.CodexAdapterOptions["onUsageLimits"];
     readonly models?: CodexAdapter.CodexAdapterOptions["models"];
@@ -686,6 +688,7 @@ const openCodexHarness = Effect.fn("CodexAdapter.test.openCodexHarness")(functio
             : { ...fake.client, windowsShellThreads: options.windowsShellThreads },
         ),
     },
+    dialect: options.dialect,
     ...(options.compatibility === undefined ? {} : { compatibility: options.compatibility }),
     ...(options.onUsageLimits === undefined ? {} : { onUsageLimits: options.onUsageLimits }),
     ...(options.models === undefined ? {} : { models: options.models }),
@@ -777,6 +780,20 @@ describe("CodexAdapter session lifecycle & initialize", () => {
           isProviderAdapterEventStreamError(Cause.squash(streamExit.cause)),
         "the session manager must receive process death so it can retire the shared process",
       );
+    }).pipe(Effect.scoped, Effect.provide(layerAdapterTest)),
+  );
+
+  it.effect("keeps Genie session and native thread identities separate from Codex", () =>
+    Effect.gen(function* () {
+      const driver = ProviderDriverKind.make("genie");
+      const { adapter, harness, thread } = yield* openCodexHarness({
+        dialect: { driver, args: ["app-server"] },
+      });
+      assert.equal(adapter.driver, driver);
+      assert.equal(harness.session.driver, driver);
+      assert.equal(harness.session.providerSession.driver, driver);
+      assert.equal(thread.currentProviderThread().driver, driver);
+      assert.equal(thread.currentProviderThread().nativeThreadRef?.driver, driver);
     }).pipe(Effect.scoped, Effect.provide(layerAdapterTest)),
   );
 

@@ -770,6 +770,18 @@ export function makeProviderSettingsSchema<const Fields extends Schema.Struct.Fi
   );
 }
 
+export const GenieSettings = makeProviderSettingsSchema({
+  binaryPath: makeBinaryPathSetting("genie").pipe(
+    Schema.annotateKey({
+      title: "Binary path",
+      description:
+        "Path to the Genie Code CLI. Run genie in a terminal first to select your Databricks workspace.",
+      providerSettingsForm: { placeholder: "genie", clearWhenEmpty: "omit" },
+    }),
+  ),
+});
+export type GenieSettings = typeof GenieSettings.Type;
+
 export const CodexSettings = makeProviderSettingsSchema(
   {
     setupMode: Schema.optionalKey(Schema.Literals(["managed", "existing"])).pipe(
