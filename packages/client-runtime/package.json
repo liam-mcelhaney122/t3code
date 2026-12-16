@@ -615,6 +615,10 @@
       "types": "./src/work-log/itemDetail.ts",
       "default": "./src/work-log/itemDetail.ts"
     },
+    "./work-log/genie-tool-output": {
+      "types": "./src/work-log/genieToolOutput.ts",
+      "default": "./src/work-log/genieToolOutput.ts"
+    },
     "./work-log/thread-feed": {
       "types": "./src/work-log/threadFeed.ts",
       "default": "./src/work-log/threadFeed.ts"

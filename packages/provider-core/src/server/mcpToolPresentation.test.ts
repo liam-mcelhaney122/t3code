@@ -16,3 +16,28 @@ describe("mcpToolPresentation", () => {
     });
   });
 });
+
+describe("Genie One tools", () => {
+  const genieSource = {
+    key: "mcp:databricks-genie",
+    name: "Databricks Genie",
+    kind: "integration",
+  };
+
+  it.each([
+    [
+      { serverName: "genie_one_mcp-example-dev", toolName: "genie_poll_response" },
+      "Check Genie response",
+    ],
+    [{ toolName: "mcp__genie_one__view_ask", title: "view_ask" }, "Ask Genie"],
+  ])("titles %j and groups it under Databricks Genie", (input, title) => {
+    expect(mcpToolPresentation(input)).toEqual({ title, toolSource: genieSource });
+  });
+
+  it("keeps a Genie tool name on another server generic", () => {
+    expect(mcpToolPresentation({ serverName: "warehouse", toolName: "genie_ask" })).toEqual({
+      title: "genie ask",
+      toolSource: { key: "mcp:warehouse", name: "warehouse", kind: "integration" },
+    });
+  });
+});

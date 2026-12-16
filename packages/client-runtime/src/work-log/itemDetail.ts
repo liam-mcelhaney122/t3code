@@ -21,6 +21,10 @@ import {
 import { resolveT3McpToolId } from "@t3tools/shared/t3McpToolPresentation";
 import { replaceThreadLinks, threadLinkCandidates } from "@t3tools/shared/threadLinks";
 import * as DateTime from "effect/DateTime";
+import { mSource } from "gt-i18n";
+import type { M } from "gt-i18n";
+
+import { genieToolOutput, genieToolOutputText } from "./genieToolOutput.ts";
 
 const MAX_TEXT_BLOCK_DEPTH = 4;
 
@@ -342,7 +346,10 @@ export function turnItemNeedsDetailFetch(item: OrchestrationV2TurnItem): boolean
 // App calls store the provider result beside the app reference; its images get no preview.
 function dynamicToolOutputText(
   item: Extract<OrchestrationV2TurnItem, { readonly type: "dynamic_tool" }>,
+  resolve: M,
 ): string | null {
+  const genie = genieToolOutput(item);
+  if (genie) return genieToolOutputText(genie, resolve) || null;
   const output = item.output;
   if (!isRecord(output) || !(MCP_APP_OUTPUT_KEY in output) || !("result" in output)) {
     return formatToolValue(output, viewedImagePreviewPath(item.viewedImagePath) !== undefined);
@@ -594,7 +601,10 @@ export function fileSearchFailureText(
     : preview;
 }
 
-export function turnItemOutputText(item: OrchestrationV2TurnItem): string | null {
+export function turnItemOutputText(
+  item: OrchestrationV2TurnItem,
+  resolve: M = mSource,
+): string | null {
   switch (item.type) {
     case "notification":
       return item.detail?.trim() || null;
@@ -603,7 +613,7 @@ export function turnItemOutputText(item: OrchestrationV2TurnItem): string | null
       return output?.trim() ? output : null;
     }
     case "dynamic_tool":
-      return item.outputOmitted === true ? null : dynamicToolOutputText(item);
+      return item.outputOmitted === true ? null : dynamicToolOutputText(item, resolve);
     case "file_search":
       return (
         fileSearchFailureText(item) ??
