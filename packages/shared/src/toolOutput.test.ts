@@ -53,6 +53,31 @@ describe("compactDynamicToolOutput", () => {
     expect(compactT3McpToolOutput("other.send_to_user", output)).toBeUndefined();
   });
 
+  it("keeps a Databricks run reference through the server's compaction and the client's", () => {
+    const toolName = "mcp__t3-code__databricks_job_run";
+    const ref = { kind: "job", profile: "dev", runId: "7" };
+    const snapshot = {
+      ref,
+      name: "etl",
+      phase: "running",
+      url: "https://adb-1.azuredatabricks.net/jobs/1/runs/7",
+      tasks: Array.from({ length: 100 }, (_, index) => ({
+        key: `task_${index}`,
+        phase: "running",
+      })),
+      host: "https://adb-1.azuredatabricks.net",
+    };
+    const reference = { ref, phase: "running", name: "etl", url: snapshot.url };
+    const wire = compactDynamicToolOutput({ structuredContent: snapshot }, toolName);
+    expect(wire).toEqual({ databricksRun: reference });
+    expect(compactDynamicToolOutput(wire, toolName)).toEqual({ databricksRun: reference });
+    expect(compactDynamicToolOutput(wire)).toEqual({ databricksRun: reference });
+    // Other tools cannot place a run reference on a row.
+    expect(
+      compactDynamicToolOutput({ structuredContent: snapshot }, "mcp__t3-code__html_render"),
+    ).toBeUndefined();
+  });
+
   it("keeps a saved widget's id through the server's compaction and the client's", () => {
     const content = JSON.stringify({ widget: { id: "home-widget:1", title: "Game night" } });
     const toolName = "mcp__t3-code__t3_widget_set";

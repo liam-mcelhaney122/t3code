@@ -6670,6 +6670,86 @@
       }
     ]
   ],
+  "3ce16d770b2cca59": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Databricks 대상을 ", ["count"], "회 나열했습니다"],
+        "one": ["Databricks 대상을 ", ["count"], "회 나열했습니다"]
+      }
+    ]
+  ],
+  "8efc3e935c8ca0c5": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Databricks 대상 나열을 ", ["count"], "회 시도했습니다"],
+        "one": ["Databricks 대상 나열을 ", ["count"], "회 시도했습니다"]
+      }
+    ]
+  ],
+  "8d72d923a3f78117": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Databricks 실행 ", ["count"], "건을 시작했습니다"],
+        "one": ["Databricks 실행 ", ["count"], "건을 시작했습니다"]
+      }
+    ]
+  ],
+  "2439491c30c9deb2": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Databricks 실행 ", ["count"], "건의 시작을 시도했습니다"],
+        "one": ["Databricks 실행 ", ["count"], "건의 시작을 시도했습니다"]
+      }
+    ]
+  ],
+  "20b060694c9b7b13": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Databricks 실행을 ", ["count"], "회 확인했습니다"],
+        "one": ["Databricks 실행을 ", ["count"], "회 확인했습니다"]
+      }
+    ]
+  ],
+  "9185600011170150": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Databricks 실행 확인을 ", ["count"], "회 시도했습니다"],
+        "one": ["Databricks 실행 확인을 ", ["count"], "회 시도했습니다"]
+      }
+    ]
+  ],
+  "a46b95ad95193710": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Databricks 실행 ", ["count"], "건을 취소했습니다"],
+        "one": ["Databricks 실행 ", ["count"], "건을 취소했습니다"]
+      }
+    ]
+  ],
+  "bf20c444e938f0ae": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Databricks 실행 ", ["count"], "건의 취소를 시도했습니다"],
+        "one": ["Databricks 실행 ", ["count"], "건의 취소를 시도했습니다"]
+      }
+    ]
+  ],
   "5887433c45d03e78": "스레드 복사됨",
   "f8dd92a3549f906f": "스레드를 복사하지 못했습니다",
   "86dc00963b0c0848": "PR 링크 복사됨",
@@ -7822,6 +7902,21 @@
   "08a665e9d68c0120": "실시간 받아쓰기에 연결할 수 없습니다.",
   "e5dd1bc7e06d05c5": "마이크 오디오를 보낼 수 없습니다.",
   "2aa7bc5b038bc9b2": "실시간 받아쓰기를 마칠 수 없습니다.",
+  "83c5d65e590f0b08": "대기열에 있음",
+  "fd49e3bd36e547c9": "보류 중",
+  "5a1545e56640ef5b": "실행 중",
+  "a41fb155371a8330": "중지 중",
+  "9e7507a211e0b341": "성공",
+  "d315bccdc01e5ff1": "실패",
+  "e0ab992067f9e380": "취소됨",
+  "6e03497ef8839b98": "시간 초과",
+  "7bb33b3f84f8d3c7": "건너뜀",
+  "ba2e3cc5754e5caa": "차단됨",
+  "0c401ce6c6b83271": "재시도 대기 중",
+  "19b4e6906ff22ec1": "알 수 없음",
+  "b174fd7820751787": "초기화 중",
+  "9bcc17062b713c2a": "테이블 설정 중",
+  "4e5c6dc609980554": "완료됨",
   "9f6c523d5c8281ea": "In progress",
   "536babcb2c224447": "Completed",
   "3d08eca2d7d43f67": "Incomplete",
@@ -7830,11 +7925,48 @@
   "de2571fe80789a62": "Unknown",
   "b2733172573ff677": ["Open in Databricks: ", ["url"]],
   "95fc595274fe6740": ["Status: ", ["status"]],
+  "22564074ba3f2822": "소스",
+  "00df7ea0240412b6": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], "개 행 기록됨"],
+        "one": [["count"], "개 행 기록됨"]
+      }
+    ]
+  ],
+  "be4dec389b5b5548": [["count"], "개 제외됨"],
+  "b2ea39a975986614": [["inputs"], " 이후"],
+  "4d76c55c33a91e34": ["외 ", ["count"], "개"],
+  "ce8ded1e1d84b23e": "대기 시간이 초과되었습니다. 실행이 아직 활성 상태입니다.",
+  "33b8648a80756b90": ["단계: ", ["stage"]],
+  "abe47ef3cb455a44": [
+    "테스트: 통과 ",
+    ["passed"],
+    ", 실패 ",
+    ["failed"],
+    ", 건너뜀 ",
+    ["skipped"],
+    ", 오류 ",
+    ["errors"]
+  ],
+  "8d0979bc3ecc1648": ["소요 시간: ", ["duration"]],
+  "d76823a36c98f5aa": "실패한 테스트:",
+  "2274d2cd9f2f4ac5": ["보고서: ", ["path"]],
+  "06f1693d7e285bff": "데이터 세트:",
+  "0ef97cff8d9c3611": ["태스크: ", ["total"], "개 중 ", ["done"], "개 완료"],
+  "ec3407e343bbf1ee": ["태스크: ", ["task"]],
+  "509b1375ab9d9c62": "이전 출력은 표시되지 않습니다.",
   "8023339b50b840a9": ["Question: ", ["question"]],
   "f46bc334e321729e": "Answer:",
   "29e9165f32122e6e": "Progress:",
   "4e3720f46cb2c3a8": "SQL:",
   "c5f68c97473d77fa": ["Error: ", ["error"]],
+  "5b911ae66eff5555": "테스트 케이스가 없습니다.",
+  "d2b5a5f213f87091": ["프로필: ", ["profile"]],
+  "80e323cdddceca23": "허용된 작업 또는 파이프라인이 없습니다.",
+  "f2713f6dee9b0d41": "Databricks에서 오류를 반환했습니다.",
   "d0706888585d1e0a": ["Query state: ", ["state"]],
   "555e6784f3550d45": "No rows.",
   "ad136a66b4910b40": [
@@ -13450,6 +13582,146 @@
         "inProgress": "T3 도구 검색 중",
         "other": "T3 도구 검색 중",
         "stopped": "T3 도구 검색 중지됨"
+      }
+    ]
+  ],
+  "159fd7a56039358b": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Databricks 작업 및 파이프라인을 나열했습니다",
+        "declined": "Databricks 작업 및 파이프라인 나열을 거부했습니다",
+        "failed": "Databricks 작업 및 파이프라인을 나열하지 못했습니다",
+        "inProgress": "Databricks 작업 및 파이프라인 나열 중",
+        "other": "Databricks 작업 및 파이프라인 나열 중",
+        "stopped": "Databricks 작업 및 파이프라인 나열을 중지했습니다"
+      }
+    ]
+  ],
+  "e10c388d5e92cec2": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Databricks 작업을 실행했습니다",
+        "declined": "Databricks 작업 실행을 거부했습니다",
+        "failed": "Databricks 작업을 실행하지 못했습니다",
+        "inProgress": "Databricks 작업 실행 중",
+        "other": "Databricks 작업 실행 중",
+        "stopped": "Databricks 작업 실행을 중지했습니다"
+      }
+    ]
+  ],
+  "2aa760b68db269e3": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Databricks 파이프라인 업데이트를 시작했습니다",
+        "declined": "Databricks 파이프라인 업데이트 시작을 거부했습니다",
+        "failed": "Databricks 파이프라인 업데이트를 시작하지 못했습니다",
+        "inProgress": "Databricks 파이프라인 업데이트 시작 중",
+        "other": "Databricks 파이프라인 업데이트 시작 중",
+        "stopped": "Databricks 파이프라인 업데이트 시작을 중지했습니다"
+      }
+    ]
+  ],
+  "e0a8e72787862195": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Databricks에서 테스트를 실행했습니다",
+        "declined": "Databricks에서 테스트 실행을 거부했습니다",
+        "failed": "Databricks에서 테스트를 실행하지 못했습니다",
+        "inProgress": "Databricks에서 테스트 실행 중",
+        "other": "Databricks에서 테스트 실행 중",
+        "stopped": "Databricks에서 테스트 실행을 중지했습니다"
+      }
+    ]
+  ],
+  "271259ca10237a06": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Databricks 실행을 확인했습니다",
+        "declined": "Databricks 실행 확인을 거부했습니다",
+        "failed": "Databricks 실행을 확인하지 못했습니다",
+        "inProgress": "Databricks 실행 확인 중",
+        "other": "Databricks 실행 확인 중",
+        "stopped": "Databricks 실행 확인을 중지했습니다"
+      }
+    ]
+  ],
+  "324144be8f1a75c9": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Databricks 실행을 기다렸습니다",
+        "declined": "Databricks 실행 대기를 거부했습니다",
+        "failed": "Databricks 실행을 기다리지 못했습니다",
+        "inProgress": "Databricks 실행 대기 중",
+        "other": "Databricks 실행 대기 중",
+        "stopped": "Databricks 실행 대기를 중지했습니다"
+      }
+    ]
+  ],
+  "264d6f6c00e22c6c": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Databricks 실행 출력을 읽었습니다",
+        "declined": "Databricks 실행 출력 읽기를 거부했습니다",
+        "failed": "Databricks 실행 출력을 읽지 못했습니다",
+        "inProgress": "Databricks 실행 출력 읽는 중",
+        "other": "Databricks 실행 출력 읽는 중",
+        "stopped": "Databricks 실행 출력 읽기를 중지했습니다"
+      }
+    ]
+  ],
+  "ab3d6f8575da0e48": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Databricks 테스트 결과를 읽었습니다",
+        "declined": "Databricks 테스트 결과 읽기를 거부했습니다",
+        "failed": "Databricks 테스트 결과를 읽지 못했습니다",
+        "inProgress": "Databricks 테스트 결과 읽는 중",
+        "other": "Databricks 테스트 결과 읽는 중",
+        "stopped": "Databricks 테스트 결과 읽기를 중지했습니다"
+      }
+    ]
+  ],
+  "30486ed03989ee94": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Databricks 실행을 취소했습니다",
+        "declined": "Databricks 실행 취소를 거부했습니다",
+        "failed": "Databricks 실행을 취소하지 못했습니다",
+        "inProgress": "Databricks 실행 취소 중",
+        "other": "Databricks 실행 취소 중",
+        "stopped": "Databricks 실행 취소를 중지했습니다"
+      }
+    ]
+  ],
+  "ccf4436851c3cf1e": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Databricks 실행을 복구했습니다",
+        "declined": "Databricks 실행 복구를 거부했습니다",
+        "failed": "Databricks 실행을 복구하지 못했습니다",
+        "inProgress": "Databricks 실행 복구 중",
+        "other": "Databricks 실행 복구 중",
+        "stopped": "Databricks 실행 복구를 중지했습니다"
       }
     ]
   ],

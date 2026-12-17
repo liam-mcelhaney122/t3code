@@ -23,6 +23,7 @@ import { formatReadToolLabel, formatSearchToolLabel } from "@t3tools/shared/tool
 import type { HtmlRenderReference } from "@t3tools/shared/htmlRender";
 import { turnItemDetailRevision } from "@t3tools/client-runtime/work-log/item-detail";
 import type { McpAppReference } from "@t3tools/shared/mcpApp";
+import { databricksFinalRunKey } from "@t3tools/client-runtime/work-log/databricks-tool-output";
 import {
   homeWidgetIdFromToolItem,
   htmlRenderFromToolItem,
@@ -150,6 +151,15 @@ export type TimelineEntry = (
       readonly itemId: TurnItemId;
       readonly revision: string;
       readonly mcpApp: McpAppReference;
+    }
+  | {
+      readonly id: string;
+      readonly kind: "databricks-run";
+      readonly createdAt: string;
+      readonly runId: RunId | null;
+      readonly sourceThreadId: ThreadId;
+      readonly itemId: TurnItemId;
+      readonly revision: string;
     }
   | {
       readonly id: string;
@@ -627,6 +637,8 @@ export function deriveTimelineEntriesFromVisibleTurnItems(
 ): TimelineEntry[] {
   const committedMessageIds = new Set<string>();
   const entries: TimelineEntry[] = [];
+  const databricksCardIdByRun = new Map<string, string>();
+  const replacedDatabricksCardIds = new Set<string>();
   const attemptByRootNodeId = new Map(
     (input.attempts ?? []).map((attempt) => [attempt.rootNodeId, attempt] as const),
   );
@@ -849,6 +861,25 @@ export function deriveTimelineEntriesFromVisibleTurnItems(
         ...attemptMetadata,
       });
     }
+    const databricksRunKey = databricksFinalRunKey(item);
+    if (databricksRunKey !== undefined) {
+      const id = `databricks-run:${item.id}`;
+      // A later check of the same run replaces the earlier card.
+      const earlier = databricksCardIdByRun.get(databricksRunKey);
+      if (earlier !== undefined) replacedDatabricksCardIds.add(earlier);
+      databricksCardIdByRun.set(databricksRunKey, id);
+      entries.push({
+        id,
+        kind: "databricks-run",
+        createdAt,
+        historyOrdinal: item.ordinal,
+        runId: item.runId,
+        sourceThreadId: row.sourceThreadId,
+        itemId: row.sourceItemId,
+        revision: turnItemDetailRevision(item),
+        ...attemptMetadata,
+      });
+    }
   }
 
   const retainedMessageIds = new Set([
@@ -886,7 +917,9 @@ export function deriveTimelineEntriesFromVisibleTurnItems(
     }
   }
 
-  return entries;
+  return replacedDatabricksCardIds.size === 0
+    ? entries
+    : entries.filter((entry) => !replacedDatabricksCardIds.has(entry.id));
 }
 
 type AttachmentResource = Extract<AssetResource, { readonly _tag: "attachment" }>;
@@ -1036,6 +1069,9 @@ function canRederiveInPlace(
     // An app call projects two entries; in-place reuse replaces one.
     (previousItem.item.type !== "dynamic_tool" ||
       mcpAppFromToolItem(previousItem.item) === undefined) &&
+    // A Databricks card depends on later items for the same run.
+    databricksFinalRunKey(previousItem.item) === undefined &&
+    databricksFinalRunKey(item.item) === undefined &&
     ((input.anchoredMessages?.length ?? 0) === 0 ||
       projectedItemCreatedAt(item) === projectedItemCreatedAt(previousItem))
   );
@@ -1079,7 +1115,7 @@ function reuseTimelineEntries(
   ) {
     return null;
   }
-  // Answer rows can replace a message already present in the retained prefix.
+  // Answer rows can replace a message in the retained prefix, and a Databricks card an earlier card.
   if (
     appended &&
     input.visibleTurnItems
@@ -1087,7 +1123,8 @@ function reuseTimelineEntries(
       .some(
         ({ item }) =>
           (item.type === "user_input_request" && item.questionAnswer !== undefined) ||
-          (item.type === "user_message" && item.messageId.startsWith("async-answer:")),
+          (item.type === "user_message" && item.messageId.startsWith("async-answer:")) ||
+          databricksFinalRunKey(item) !== undefined,
       )
   )
     return null;

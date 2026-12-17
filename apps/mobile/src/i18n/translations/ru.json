@@ -7837,6 +7837,102 @@
       }
     ]
   ],
+  "3ce16d770b2cca59": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Список целевых объектов Databricks получен ", ["count"], " раз"],
+        "few": ["Список целевых объектов Databricks получен ", ["count"], " раза"],
+        "many": ["Список целевых объектов Databricks получен ", ["count"], " раз"],
+        "other": ["Список целевых объектов Databricks получен ", ["count"], " раза"]
+      }
+    ]
+  ],
+  "8efc3e935c8ca0c5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Попыток получить список целевых объектов Databricks: ", ["count"]],
+        "few": ["Попыток получить список целевых объектов Databricks: ", ["count"]],
+        "many": ["Попыток получить список целевых объектов Databricks: ", ["count"]],
+        "other": ["Попыток получить список целевых объектов Databricks: ", ["count"]]
+      }
+    ]
+  ],
+  "8d72d923a3f78117": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Начат ", ["count"], " запуск Databricks"],
+        "few": ["Начато ", ["count"], " запуска Databricks"],
+        "many": ["Начато ", ["count"], " запусков Databricks"],
+        "other": ["Начато ", ["count"], " запуска Databricks"]
+      }
+    ]
+  ],
+  "2439491c30c9deb2": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Попытка начать ", ["count"], " запуск Databricks"],
+        "few": ["Попытка начать ", ["count"], " запуска Databricks"],
+        "many": ["Попытка начать ", ["count"], " запусков Databricks"],
+        "other": ["Попытка начать ", ["count"], " запуска Databricks"]
+      }
+    ]
+  ],
+  "20b060694c9b7b13": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Запуски Databricks проверены ", ["count"], " раз"],
+        "few": ["Запуски Databricks проверены ", ["count"], " раза"],
+        "many": ["Запуски Databricks проверены ", ["count"], " раз"],
+        "other": ["Запуски Databricks проверены ", ["count"], " раза"]
+      }
+    ]
+  ],
+  "9185600011170150": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Попыток проверить запуски Databricks: ", ["count"]],
+        "few": ["Попыток проверить запуски Databricks: ", ["count"]],
+        "many": ["Попыток проверить запуски Databricks: ", ["count"]],
+        "other": ["Попыток проверить запуски Databricks: ", ["count"]]
+      }
+    ]
+  ],
+  "a46b95ad95193710": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Отменён ", ["count"], " запуск Databricks"],
+        "few": ["Отменено ", ["count"], " запуска Databricks"],
+        "many": ["Отменено ", ["count"], " запусков Databricks"],
+        "other": ["Отменено ", ["count"], " запуска Databricks"]
+      }
+    ]
+  ],
+  "bf20c444e938f0ae": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Попытка отменить ", ["count"], " запуск Databricks"],
+        "few": ["Попытка отменить ", ["count"], " запуска Databricks"],
+        "many": ["Попытка отменить ", ["count"], " запусков Databricks"],
+        "other": ["Попытка отменить ", ["count"], " запуска Databricks"]
+      }
+    ]
+  ],
   "5887433c45d03e78": "Тред скопирован",
   "f8dd92a3549f906f": "Не удалось скопировать тред",
   "86dc00963b0c0848": "Ссылка на PR скопирована",
@@ -9102,6 +9198,21 @@
   "08a665e9d68c0120": "Не удалось подключиться к живой расшифровке.",
   "e5dd1bc7e06d05c5": "Не удалось отправить звук с микрофона.",
   "2aa7bc5b038bc9b2": "Не удалось завершить живую расшифровку.",
+  "83c5d65e590f0b08": "В очереди",
+  "fd49e3bd36e547c9": "Ожидает",
+  "5a1545e56640ef5b": "Выполняется",
+  "a41fb155371a8330": "Остановка",
+  "9e7507a211e0b341": "Успешно",
+  "d315bccdc01e5ff1": "Сбой",
+  "e0ab992067f9e380": "Отменено",
+  "6e03497ef8839b98": "Время истекло",
+  "7bb33b3f84f8d3c7": "Пропущено",
+  "ba2e3cc5754e5caa": "Заблокировано",
+  "0c401ce6c6b83271": "Ожидает повтора",
+  "19b4e6906ff22ec1": "Неизвестно",
+  "b174fd7820751787": "Инициализация",
+  "9bcc17062b713c2a": "Настройка таблиц",
+  "4e5c6dc609980554": "Завершено",
   "9f6c523d5c8281ea": "In progress",
   "536babcb2c224447": "Completed",
   "3d08eca2d7d43f67": "Incomplete",
@@ -9110,11 +9221,50 @@
   "de2571fe80789a62": "Unknown",
   "b2733172573ff677": ["Open in Databricks: ", ["url"]],
   "95fc595274fe6740": ["Status: ", ["status"]],
+  "22564074ba3f2822": "Источник",
+  "00df7ea0240412b6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " строка записана"],
+        "few": [["count"], " строки записаны"],
+        "many": [["count"], " строк записано"],
+        "other": [["count"], " строки записано"]
+      }
+    ]
+  ],
+  "be4dec389b5b5548": ["отброшено: ", ["count"]],
+  "b2ea39a975986614": ["после ", ["inputs"]],
+  "4d76c55c33a91e34": ["ещё ", ["count"]],
+  "ce8ded1e1d84b23e": "Время ожидания истекло. Запуск всё ещё активен.",
+  "33b8648a80756b90": ["Этап: ", ["stage"]],
+  "abe47ef3cb455a44": [
+    "Тесты: пройдено: ",
+    ["passed"],
+    ", не пройдено: ",
+    ["failed"],
+    ", пропущено: ",
+    ["skipped"],
+    ", ошибок: ",
+    ["errors"]
+  ],
+  "8d0979bc3ecc1648": ["Длительность: ", ["duration"]],
+  "d76823a36c98f5aa": "Сбои:",
+  "2274d2cd9f2f4ac5": ["Отчёт: ", ["path"]],
+  "06f1693d7e285bff": "Наборы данных:",
+  "0ef97cff8d9c3611": ["Задачи: выполнено ", ["done"], " из ", ["total"]],
+  "ec3407e343bbf1ee": ["Задача: ", ["task"]],
+  "509b1375ab9d9c62": "Предыдущий вывод не показан.",
   "8023339b50b840a9": ["Question: ", ["question"]],
   "f46bc334e321729e": "Answer:",
   "29e9165f32122e6e": "Progress:",
   "4e3720f46cb2c3a8": "SQL:",
   "c5f68c97473d77fa": ["Error: ", ["error"]],
+  "5b911ae66eff5555": "Нет тестовых случаев.",
+  "d2b5a5f213f87091": ["Профиль: ", ["profile"]],
+  "80e323cdddceca23": "Нет разрешённых заданий или конвейеров.",
+  "f2713f6dee9b0d41": "Databricks вернул ошибку.",
   "d0706888585d1e0a": ["Query state: ", ["state"]],
   "555e6784f3550d45": "No rows.",
   "ad136a66b4910b40": [
@@ -15198,6 +15348,146 @@
         "inProgress": "Поиск инструментов T3",
         "other": "Поиск инструментов T3",
         "stopped": "Остановлено: поиск инструментов T3"
+      }
+    ]
+  ],
+  "159fd7a56039358b": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Получен список заданий и конвейеров Databricks",
+        "declined": "Отказ от получения списка заданий и конвейеров Databricks",
+        "failed": "Не удалось получить список заданий и конвейеров Databricks",
+        "inProgress": "Получение списка заданий и конвейеров Databricks",
+        "other": "Получение списка заданий и конвейеров Databricks",
+        "stopped": "Получение списка заданий и конвейеров Databricks остановлено"
+      }
+    ]
+  ],
+  "e10c388d5e92cec2": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Выполнено задание Databricks",
+        "declined": "Отказ от выполнения задания Databricks",
+        "failed": "Не удалось выполнить задание Databricks",
+        "inProgress": "Выполнение задания Databricks",
+        "other": "Выполнение задания Databricks",
+        "stopped": "Выполнение задания Databricks остановлено"
+      }
+    ]
+  ],
+  "2aa760b68db269e3": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Запущено обновление конвейера Databricks",
+        "declined": "Отказ от запуска обновления конвейера Databricks",
+        "failed": "Не удалось запустить обновление конвейера Databricks",
+        "inProgress": "Запуск обновления конвейера Databricks",
+        "other": "Запуск обновления конвейера Databricks",
+        "stopped": "Запуск обновления конвейера Databricks остановлен"
+      }
+    ]
+  ],
+  "e0a8e72787862195": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Тесты выполнены в Databricks",
+        "declined": "Отказ от выполнения тестов в Databricks",
+        "failed": "Не удалось выполнить тесты в Databricks",
+        "inProgress": "Выполнение тестов в Databricks",
+        "other": "Выполнение тестов в Databricks",
+        "stopped": "Выполнение тестов в Databricks остановлено"
+      }
+    ]
+  ],
+  "271259ca10237a06": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Запуск Databricks проверен",
+        "declined": "Отказ от проверки запуска Databricks",
+        "failed": "Не удалось проверить запуск Databricks",
+        "inProgress": "Проверка запуска Databricks",
+        "other": "Проверка запуска Databricks",
+        "stopped": "Проверка запуска Databricks остановлена"
+      }
+    ]
+  ],
+  "324144be8f1a75c9": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Ожидание запуска Databricks завершено",
+        "declined": "Отказ от ожидания запуска Databricks",
+        "failed": "Не удалось дождаться запуска Databricks",
+        "inProgress": "Ожидание запуска Databricks",
+        "other": "Ожидание запуска Databricks",
+        "stopped": "Ожидание запуска Databricks остановлено"
+      }
+    ]
+  ],
+  "264d6f6c00e22c6c": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Прочитан вывод запуска Databricks",
+        "declined": "Отказ от чтения вывода запуска Databricks",
+        "failed": "Не удалось прочитать вывод запуска Databricks",
+        "inProgress": "Чтение вывода запуска Databricks",
+        "other": "Чтение вывода запуска Databricks",
+        "stopped": "Чтение вывода запуска Databricks остановлено"
+      }
+    ]
+  ],
+  "ab3d6f8575da0e48": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Прочитаны результаты тестов Databricks",
+        "declined": "Отказ от чтения результатов тестов Databricks",
+        "failed": "Не удалось прочитать результаты тестов Databricks",
+        "inProgress": "Чтение результатов тестов Databricks",
+        "other": "Чтение результатов тестов Databricks",
+        "stopped": "Чтение результатов тестов Databricks остановлено"
+      }
+    ]
+  ],
+  "30486ed03989ee94": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Запуск Databricks отменён",
+        "declined": "Отказ от отмены запуска Databricks",
+        "failed": "Не удалось отменить запуск Databricks",
+        "inProgress": "Отмена запуска Databricks",
+        "other": "Отмена запуска Databricks",
+        "stopped": "Отмена запуска Databricks остановлена"
+      }
+    ]
+  ],
+  "ccf4436851c3cf1e": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Запуск Databricks восстановлен",
+        "declined": "Отказ от восстановления запуска Databricks",
+        "failed": "Не удалось восстановить запуск Databricks",
+        "inProgress": "Восстановление запуска Databricks",
+        "other": "Восстановление запуска Databricks",
+        "stopped": "Восстановление запуска Databricks остановлено"
       }
     ]
   ],

@@ -108,6 +108,44 @@ it("keeps an MCP app call's tool activity beside its app card", () => {
   expect(activities[0]?.getFullDetail()).toContain("@type:view");
 });
 
+it("keeps only the latest Databricks result of a run as a card outside the fold", () => {
+  const ref = { kind: "job", profile: "dev", runId: "42" };
+  const databricks = (id: string, ordinal: number, phase: string): OrchestrationV2TurnItem => ({
+    ...base(id, `2026-06-20T00:00:0${ordinal}.000Z`, ordinal),
+    type: "dynamic_tool",
+    toolName: "mcp__t3-code__databricks_run_get",
+    input: {},
+    outputOmitted: true,
+    output: { databricksRun: { ref, phase, name: "nightly" } },
+  });
+  const cache = createThreadFeedCache();
+  const rows = [
+    projected(userMessage(), 0),
+    projected(databricks("run-first", 1, "failed"), 1),
+    projected(command("2026-06-20T00:00:02.000Z"), 2),
+  ];
+  buildThreadFeed(rows, { cache });
+  const feed = buildThreadFeed(
+    [
+      ...rows,
+      projected(databricks("run-second", 3, "succeeded"), 3),
+      projected({ ...assistantMessage("2026-06-20T00:00:04.000Z"), ordinal: 4 }, 4),
+    ],
+    { cache },
+  );
+  const presented = deriveThreadFeedPresentation(feed, null, new Set());
+  expect(presented.map((entry) => entry.type)).toEqual([
+    "message",
+    "run-fold",
+    "databricks-run",
+    "message",
+  ]);
+  expect(presented[2]).toMatchObject({
+    name: "nightly",
+    projectedItem: { sourceItemId: "run-second" },
+  });
+});
+
 it("keeps historical plan detail accessible from its paged turn item", () => {
   const item = {
     ...base("historical-plan", "2026-08-29T00:00:00.000Z", 1),

@@ -121,6 +121,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { useAssetUrl } from "../../state/assets";
+import { DatabricksLogo } from "../../components/DatabricksLogo";
 import { PullRequestGlyph } from "../pull-requests/pullRequestGlyphs";
 import { useOpenLinkedThread, useOpenLinkedThreadRead } from "./useOpenLinkedThread";
 import { environmentThreadShells } from "../../state/threads";
@@ -143,7 +144,8 @@ type WorkContentIcon =
   | "computer"
   | "device"
   | "t3-code"
-  | "pull-request";
+  | "pull-request"
+  | "databricks";
 
 function WorkLogIcon(props: {
   readonly icon: WorkContentIcon;
@@ -157,6 +159,7 @@ function WorkLogIcon(props: {
       <T3Wordmark height={10} {...(colorClassName ? { colorClassName } : { color: props.color })} />
     );
   }
+  if (props.icon === "databricks") return <DatabricksLogo size={14} />;
   if (props.icon === "computer") {
     return (
       <BrowserAppIcon
@@ -1668,7 +1671,13 @@ export function ThreadWorkGroupToggle(props: {
   readonly iconSubtleColor: import("react-native").ColorValue;
   readonly summary: string;
   readonly summaryKind: ToolGroupSummaryKind;
-  readonly summaryToolIcon?: "browser" | "device" | "t3-code" | "pull-request" | "brain";
+  readonly summaryToolIcon?:
+    | "browser"
+    | "device"
+    | "t3-code"
+    | "pull-request"
+    | "databricks"
+    | "brain";
   readonly themeAppearance: "light" | "dark";
   readonly toolSurface?: import("@t3tools/contracts").ToolActivitySurface;
   readonly toolIcon?: ToolActivityIcon;
@@ -1924,8 +1933,10 @@ function ToolActivityImage(props: {
   );
 }
 
-function toolGroupSummarySymbolName(kind: ToolGroupSummaryKind): AppSymbolName {
+function toolGroupSummarySymbolName(kind: ToolGroupSummaryKind): WorkContentIcon {
   switch (kind) {
+    case "databricks":
+      return "databricks";
     case "pull-request":
     case "link-pr":
     case "unlink-pr":

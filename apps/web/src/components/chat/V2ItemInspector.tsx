@@ -16,6 +16,7 @@ import {
   turnItemOutputImages,
   turnItemOutputText,
 } from "@t3tools/client-runtime/work-log/item-detail";
+import { databricksToolOutput } from "@t3tools/client-runtime/work-log/databricks-tool-output";
 import { genieToolOutput } from "@t3tools/client-runtime/work-log/genie-tool-output";
 import { useFormattingLocale } from "~/i18n/I18nProvider";
 import { memo, type ReactNode, Suspense, use } from "react";
@@ -31,6 +32,7 @@ import { ChatMarkdownAssetImage } from "./ChatMarkdownMedia";
 import { RenderErrorBoundary } from "../RenderErrorBoundary";
 import { FileReadResult } from "./FileReadResult";
 import { FileSearchResults } from "./FileSearchResults";
+import { DatabricksRunOutputView } from "./DatabricksRunOutput";
 import { GenieToolOutputView } from "./GenieToolOutput";
 import { CommandOutputPanel, useCommandOutputStreaming } from "./CommandOutputPanel";
 import { resolveExternalWebLinkHref } from "./externalLinkContextMenu";
@@ -361,6 +363,7 @@ export const V2ItemInspector = memo(function V2ItemInspector(props: V2ItemInspec
   const fileSearchFailure = item.type === "file_search" ? fileSearchFailureText(item) : null;
   const outputState = fetched.output;
   const genieOutput = item.type === "dynamic_tool" ? genieToolOutput(item) : undefined;
+  const databricksOutput = item.type === "dynamic_tool" ? databricksToolOutput(item) : undefined;
   const threadRef = {
     environmentId: props.environmentId,
     threadId: props.projectedItem.sourceThreadId,
@@ -512,12 +515,24 @@ export const V2ItemInspector = memo(function V2ItemInspector(props: V2ItemInspec
       {item.type === "dynamic_tool" ? (
         <ToolCallBody
           tool={item}
-          args={item.input}
+          args={
+            // The run view names the run, so its `ref` argument only repeats the header.
+            databricksOutput && typeof item.input === "object" && item.input !== null
+              ? { ...item.input, ref: undefined }
+              : item.input
+          }
           {...outputState}
           onImageExpand={props.onImageExpand}
           outputSlot={
             genieOutput ? (
               <GenieToolOutputView output={genieOutput} threadRef={threadRef} cwd={props.cwd} />
+            ) : databricksOutput ? (
+              <DatabricksRunOutputView
+                output={databricksOutput}
+                environmentId={props.environmentId}
+                threadRef={threadRef}
+                live={props.source === undefined}
+              />
             ) : undefined
           }
         />

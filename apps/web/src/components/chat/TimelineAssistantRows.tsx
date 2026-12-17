@@ -23,6 +23,10 @@ import { Button } from "../ui/button";
 import { ProposedPlanCard } from "./ProposedPlanCard";
 import { HtmlRenderFrame } from "./HtmlRenderFrame";
 import { McpAppFrame } from "./McpAppFrame";
+import { DatabricksRunOutputView } from "./DatabricksRunOutput";
+import { DatabricksLogo } from "./TimelineToolActivityIcon";
+import { databricksToolOutput } from "@t3tools/client-runtime/work-log/databricks-tool-output";
+import { useTurnItemDetail } from "../../state/queries";
 import { readResponseSubagents, useAssistantMessageText } from "../../state/entities";
 import { MessageCopyButton } from "./MessageCopyButton";
 import { AssistantCitationSource } from "./AssistantCitationSource";
@@ -462,6 +466,46 @@ export function McpAppTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "
         onSendMessage={ctx.onSendAppMessage}
         awaitingUser={awaitingUser}
         onFullscreenChange={(fullscreen) => ctx.onAppFullscreenChange(row.id, fullscreen)}
+      />
+    </div>
+  );
+}
+
+/** The last result of a Databricks run, kept open after the turn folds its tool rows. */
+export function DatabricksRunTimelineRow({
+  row,
+}: {
+  row: Extract<TimelineRow, { kind: "databricks-run" }>;
+}) {
+  const ctx = use(TimelineRowCtx);
+  const detail = useTurnItemDetail(
+    {
+      environmentId: ctx.activeThreadEnvironmentId,
+      threadId: row.sourceThreadId,
+      itemId: row.itemId,
+      revision: row.revision,
+    },
+    ctx.turnItemSource?.detail,
+  );
+  const item = detail.data?.item;
+  const output = item ? databricksToolOutput(item) : undefined;
+  if (output?.kind !== "run") return null;
+  return (
+    <div className="min-w-0 space-y-2 rounded-lg border border-border px-3 py-2.5">
+      <p className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-foreground">
+        <DatabricksLogo className="size-3.5 shrink-0" />
+        <span className="min-w-0 truncate">{output.run.name}</span>
+      </p>
+      <DatabricksRunOutputView
+        output={output}
+        environmentId={ctx.activeThreadEnvironmentId}
+        threadRef={
+          ctx.threadRef ?? {
+            environmentId: ctx.activeThreadEnvironmentId,
+            threadId: row.sourceThreadId,
+          }
+        }
+        live={ctx.turnItemSource === undefined}
       />
     </div>
   );

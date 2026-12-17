@@ -122,6 +122,7 @@ function toCssColor(color: ColorValue): string {
 
 const ALIASES: Record<string, string> = {
   "pull-request": "arrow.triangle.pull",
+  databricks: "square.stack.3d.up",
 };
 const FILE_ICON_PREFIX = "filetype.";
 const MARK_PREFIX = "sourcecontrol.";

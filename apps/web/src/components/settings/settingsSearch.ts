@@ -1424,6 +1424,23 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("agent opens browser device simulator pop into view hide")],
   },
   {
+    id: "databricks-profile",
+    title: msg("CLI profile"),
+    to: "/settings/source-control",
+    scope: "environment-defaults",
+    searchTerms: [
+      "Databricks",
+      msg("databrickscfg profile sign in auth login workspace host token"),
+    ],
+  },
+  {
+    id: "databricks-extra-targets",
+    title: msg("Extra jobs and pipelines"),
+    to: "/settings/source-control",
+    scope: "environment-defaults",
+    searchTerms: ["Databricks", msg("job pipeline id allow agents start run bundle")],
+  },
+  {
     id: "automatic-pull",
     title: msg("Automatically pull"),
     to: "/settings/source-control",

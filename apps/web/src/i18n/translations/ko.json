@@ -22470,5 +22470,386 @@
   "b59bc49555a8a8b0": "중지 중",
   "2f0fde5e3baefe6d": "SQL 웨어하우스 새로 고침",
   "35d1df8ddf678946": "Genie One이 선택하도록 하기",
-  "06eb430eacd52ced": [["id"], " (찾을 수 없음)"]
+  "06eb430eacd52ced": [["id"], " (찾을 수 없음)"],
+  "3ce16d770b2cca59": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Databricks 대상을 ", ["count"], "회 나열했습니다"],
+        "one": ["Databricks 대상을 ", ["count"], "회 나열했습니다"]
+      }
+    ]
+  ],
+  "8efc3e935c8ca0c5": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Databricks 대상 나열을 ", ["count"], "회 시도했습니다"],
+        "one": ["Databricks 대상 나열을 ", ["count"], "회 시도했습니다"]
+      }
+    ]
+  ],
+  "8d72d923a3f78117": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Databricks 실행 ", ["count"], "건을 시작했습니다"],
+        "one": ["Databricks 실행 ", ["count"], "건을 시작했습니다"]
+      }
+    ]
+  ],
+  "2439491c30c9deb2": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Databricks 실행 ", ["count"], "건의 시작을 시도했습니다"],
+        "one": ["Databricks 실행 ", ["count"], "건의 시작을 시도했습니다"]
+      }
+    ]
+  ],
+  "20b060694c9b7b13": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Databricks 실행을 ", ["count"], "회 확인했습니다"],
+        "one": ["Databricks 실행을 ", ["count"], "회 확인했습니다"]
+      }
+    ]
+  ],
+  "9185600011170150": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Databricks 실행 확인을 ", ["count"], "회 시도했습니다"],
+        "one": ["Databricks 실행 확인을 ", ["count"], "회 시도했습니다"]
+      }
+    ]
+  ],
+  "a46b95ad95193710": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Databricks 실행 ", ["count"], "건을 취소했습니다"],
+        "one": ["Databricks 실행 ", ["count"], "건을 취소했습니다"]
+      }
+    ]
+  ],
+  "bf20c444e938f0ae": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Databricks 실행 ", ["count"], "건의 취소를 시도했습니다"],
+        "one": ["Databricks 실행 ", ["count"], "건의 취소를 시도했습니다"]
+      }
+    ]
+  ],
+  "83c5d65e590f0b08": "대기열에 있음",
+  "fd49e3bd36e547c9": "보류 중",
+  "5a1545e56640ef5b": "실행 중",
+  "a41fb155371a8330": "중지 중",
+  "9e7507a211e0b341": "성공",
+  "d315bccdc01e5ff1": "실패",
+  "e0ab992067f9e380": "취소됨",
+  "6e03497ef8839b98": "시간 초과",
+  "7bb33b3f84f8d3c7": "건너뜀",
+  "ba2e3cc5754e5caa": "차단됨",
+  "0c401ce6c6b83271": "재시도 대기 중",
+  "19b4e6906ff22ec1": "알 수 없음",
+  "b174fd7820751787": "초기화 중",
+  "9bcc17062b713c2a": "테이블 설정 중",
+  "4e5c6dc609980554": "완료됨",
+  "f762e5fcad5770fa": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [
+          "파이프라인 그래프: 흐름 ",
+          ["count"],
+          "개, 소스 ",
+          ["sources"],
+          "개, 링크 ",
+          ["edges"],
+          "개"
+        ],
+        "one": [
+          "파이프라인 그래프: 흐름 ",
+          ["count"],
+          "개, 소스 ",
+          ["sources"],
+          "개, 링크 ",
+          ["edges"],
+          "개"
+        ]
+      }
+    ]
+  ],
+  "99e45a0d9f9857c6": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["흐름 ", ["count"], "개 · 소스 ", ["sources"], "개"],
+        "one": ["흐름 ", ["count"], "개 · 소스 ", ["sources"], "개"]
+      }
+    ]
+  ],
+  "f964060f96c3f24e": "파이프라인 보기",
+  "6a9f204d2bba26ed": [{ "i": 1, "v": "v" }, "초 전에 업데이트됨"],
+  "e642d74dcd57d7dc": "Databricks에서 열기",
+  "bd3386b20bcef1b8": ["외 ", { "i": 1, "v": "v" }, "개"],
+  "cf98056817d026ec": ["실행 ", { "i": 1, "v": "v" }],
+  "e018a7c2e293037e": [
+    "태스크 · ",
+    { "i": 2, "v": "v" },
+    "개 중 ",
+    { "i": 1, "v": "v" },
+    "개 완료"
+  ],
+  "69961bb44d534f58": [{ "i": 1, "v": "v" }, " 이후"],
+  "dcdd052a4b37a041": "출력",
+  "5e04253e23095bcf": "트레이스백",
+  "d5d6ebde5cee0467": "테스트 케이스 로드 중…",
+  "9a1fb4d09251c7ec": [
+    { "i": 3, "v": "v" },
+    "개 중 ",
+    { "i": 1, "v": "v" },
+    "–",
+    { "i": 2, "v": "v" }
+  ],
+  "aa39c8d4b0caedfb": "이전",
+  "71a07385f6c3e5fc": "서버리스",
+  "fcd050d6caff1976": "통과",
+  "c26cc4f576ea4c63": "실패",
+  "ed072549762a3d78": "건너뜀",
+  "dceb9f6689b20e74": "오류",
+  "d3c306b5bebc00fa": "실패한 테스트",
+  "dfc7053fd5bc5764": "모든 테스트 케이스",
+  "a36ef8aa33a56779": "작업",
+  "070eb922f507648c": "파이프라인",
+  "b283298b0c9e5f93": "CLI 프로필을 기본값으로 재설정",
+  "1c6eab39109bdb92": "CLI 프로필",
+  "2f738945c3fef0a8": "기본 프로필",
+  "527461122e991110": "에이전트는 프로젝트 번들의 작업과 파이프라인을 시작할 수 있습니다. 다른 ID는 여기에 추가하세요.",
+  "8061c2e4e7350182": "유형",
+  "c8019acf909f8456": "ID",
+  "795f6b613f378165": "제거",
+  "4e72b84309304377": [
+    "호스트의 ",
+    { "t": "code", "i": 1, "c": "~/.databrickscfg" },
+    " 에 있는 프로필 이름입니다. 호스트에서 다음 명령으로 로그인하세요:",
+    " ",
+    { "t": "code", "i": 2, "c": "databricks auth login --profile <name>" },
+    "."
+  ],
+  "bed765164d5f9eca": "databrickscfg 프로필 로그인 인증 워크스페이스 호스트 토큰",
+  "4eb5fad9a78bdc44": "추가 작업 및 파이프라인",
+  "f6c545d10027817f": "작업 파이프라인 ID 허용 에이전트 시작 실행 번들",
+  "230505e1f7681640": ["보고서: ", { "i": 1, "v": "v" }, " · 케이스 ", { "i": 2, "v": "v" }, "개"],
+  "3b42b155340417d2": ["케이스 ", { "i": 1, "v": "v" }, "개"],
+  "a7c2b03d9a9b0eba": "전체 새로 고침: 모든 테이블",
+  "519fbb2d1e34ec5d": "전체 새로 고침: 선택한 테이블",
+  "d269557764cf6e99": "선택한 테이블",
+  "c9406d122f185916": "유효성 검사만",
+  "e933dfabf57cb4af": "파이프라인 외부의 소스입니다.",
+  "93cf329b3a1ab58c": "기록된 행",
+  "85b2f99bb0659f8a": "제외된 행",
+  "e50195d3877ec5b8": [{ "i": 1, "v": "v" }, " · 소스"],
+  "7d66515ad08b624b": "소스",
+  "159fd7a56039358b": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Databricks 작업 및 파이프라인을 나열했습니다",
+        "declined": "Databricks 작업 및 파이프라인 나열을 거부했습니다",
+        "failed": "Databricks 작업 및 파이프라인을 나열하지 못했습니다",
+        "inProgress": "Databricks 작업 및 파이프라인 나열 중",
+        "other": "Databricks 작업 및 파이프라인 나열 중",
+        "stopped": "Databricks 작업 및 파이프라인 나열을 중지했습니다"
+      }
+    ]
+  ],
+  "e10c388d5e92cec2": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Databricks 작업을 실행했습니다",
+        "declined": "Databricks 작업 실행을 거부했습니다",
+        "failed": "Databricks 작업을 실행하지 못했습니다",
+        "inProgress": "Databricks 작업 실행 중",
+        "other": "Databricks 작업 실행 중",
+        "stopped": "Databricks 작업 실행을 중지했습니다"
+      }
+    ]
+  ],
+  "2aa760b68db269e3": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Databricks 파이프라인 업데이트를 시작했습니다",
+        "declined": "Databricks 파이프라인 업데이트 시작을 거부했습니다",
+        "failed": "Databricks 파이프라인 업데이트를 시작하지 못했습니다",
+        "inProgress": "Databricks 파이프라인 업데이트 시작 중",
+        "other": "Databricks 파이프라인 업데이트 시작 중",
+        "stopped": "Databricks 파이프라인 업데이트 시작을 중지했습니다"
+      }
+    ]
+  ],
+  "e0a8e72787862195": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Databricks에서 테스트를 실행했습니다",
+        "declined": "Databricks에서 테스트 실행을 거부했습니다",
+        "failed": "Databricks에서 테스트를 실행하지 못했습니다",
+        "inProgress": "Databricks에서 테스트 실행 중",
+        "other": "Databricks에서 테스트 실행 중",
+        "stopped": "Databricks에서 테스트 실행을 중지했습니다"
+      }
+    ]
+  ],
+  "271259ca10237a06": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Databricks 실행을 확인했습니다",
+        "declined": "Databricks 실행 확인을 거부했습니다",
+        "failed": "Databricks 실행을 확인하지 못했습니다",
+        "inProgress": "Databricks 실행 확인 중",
+        "other": "Databricks 실행 확인 중",
+        "stopped": "Databricks 실행 확인을 중지했습니다"
+      }
+    ]
+  ],
+  "324144be8f1a75c9": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Databricks 실행을 기다렸습니다",
+        "declined": "Databricks 실행 대기를 거부했습니다",
+        "failed": "Databricks 실행을 기다리지 못했습니다",
+        "inProgress": "Databricks 실행 대기 중",
+        "other": "Databricks 실행 대기 중",
+        "stopped": "Databricks 실행 대기를 중지했습니다"
+      }
+    ]
+  ],
+  "264d6f6c00e22c6c": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Databricks 실행 출력을 읽었습니다",
+        "declined": "Databricks 실행 출력 읽기를 거부했습니다",
+        "failed": "Databricks 실행 출력을 읽지 못했습니다",
+        "inProgress": "Databricks 실행 출력 읽는 중",
+        "other": "Databricks 실행 출력 읽는 중",
+        "stopped": "Databricks 실행 출력 읽기를 중지했습니다"
+      }
+    ]
+  ],
+  "ab3d6f8575da0e48": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Databricks 테스트 결과를 읽었습니다",
+        "declined": "Databricks 테스트 결과 읽기를 거부했습니다",
+        "failed": "Databricks 테스트 결과를 읽지 못했습니다",
+        "inProgress": "Databricks 테스트 결과 읽는 중",
+        "other": "Databricks 테스트 결과 읽는 중",
+        "stopped": "Databricks 테스트 결과 읽기를 중지했습니다"
+      }
+    ]
+  ],
+  "30486ed03989ee94": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Databricks 실행을 취소했습니다",
+        "declined": "Databricks 실행 취소를 거부했습니다",
+        "failed": "Databricks 실행을 취소하지 못했습니다",
+        "inProgress": "Databricks 실행 취소 중",
+        "other": "Databricks 실행 취소 중",
+        "stopped": "Databricks 실행 취소를 중지했습니다"
+      }
+    ]
+  ],
+  "ccf4436851c3cf1e": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Databricks 실행을 복구했습니다",
+        "declined": "Databricks 실행 복구를 거부했습니다",
+        "failed": "Databricks 실행을 복구하지 못했습니다",
+        "inProgress": "Databricks 실행 복구 중",
+        "other": "Databricks 실행 복구 중",
+        "stopped": "Databricks 실행 복구를 중지했습니다"
+      }
+    ]
+  ],
+  "beeddf3f152f0ddf": "흐름",
+  "d3e8bb7d23e4f51a": "상태",
+  "2e17b58cd5d1a3c0": "선행 항목",
+  "185e29153da33222": "그래프",
+  "ce1c91994281ac47": "표",
+  "b21417355281f80d": "노드를 선택하면 해당 노드의 행과 메시지가 표시됩니다. 파이프라인 외부의 소스는 점선 테두리로 표시됩니다.",
+  "5895811a13c42241": "호스트에서 Databricks CLI로 로그인한 후 다시 시도하세요.",
+  "cda9f8fbb0585f9e": "호스트에 Databricks CLI 프로필이 없습니다.",
+  "b4833b825801c0ca": "이 작업 또는 파이프라인은 프로젝트의 허용 목록에 없습니다.",
+  "742b88de62cd780f": "Databricks에서 요청 속도를 제한했습니다. 나중에 다시 시도하세요.",
+  "393cefa1879ab940": "테스트 케이스가 없습니다.",
+  "3ef0100aaff65c40": "허용된 작업 또는 파이프라인이 없습니다.",
+  "8155c13836ef158d": "대기 시간이 초과되었습니다. 실행이 아직 활성 상태입니다.",
+  "22564074ba3f2822": "소스",
+  "00df7ea0240412b6": [
+    [
+      "count",
+      "plural",
+      { "other": [["count"], "개 행 기록됨"], "one": [["count"], "개 행 기록됨"] }
+    ]
+  ],
+  "be4dec389b5b5548": [["count"], "개 제외됨"],
+  "b2ea39a975986614": [["inputs"], " 이후"],
+  "4d76c55c33a91e34": ["외 ", ["count"], "개"],
+  "ce8ded1e1d84b23e": "대기 시간이 초과되었습니다. 실행이 아직 활성 상태입니다.",
+  "33b8648a80756b90": ["단계: ", ["stage"]],
+  "abe47ef3cb455a44": [
+    "테스트: 통과 ",
+    ["passed"],
+    ", 실패 ",
+    ["failed"],
+    ", 건너뜀 ",
+    ["skipped"],
+    ", 오류 ",
+    ["errors"]
+  ],
+  "8d0979bc3ecc1648": ["소요 시간: ", ["duration"]],
+  "d76823a36c98f5aa": "실패한 테스트:",
+  "2274d2cd9f2f4ac5": ["보고서: ", ["path"]],
+  "06f1693d7e285bff": "데이터 세트:",
+  "0ef97cff8d9c3611": ["태스크: ", ["total"], "개 중 ", ["done"], "개 완료"],
+  "ec3407e343bbf1ee": ["태스크: ", ["task"]],
+  "509b1375ab9d9c62": "이전 출력은 표시되지 않습니다.",
+  "98766e54ad2d4470": "출력이 없습니다.",
+  "5b911ae66eff5555": "테스트 케이스가 없습니다.",
+  "d2b5a5f213f87091": ["프로필: ", ["profile"]],
+  "80e323cdddceca23": "허용된 작업 또는 파이프라인이 없습니다.",
+  "f2713f6dee9b0d41": "Databricks에서 오류를 반환했습니다."
 }

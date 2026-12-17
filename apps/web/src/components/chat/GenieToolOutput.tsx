@@ -14,18 +14,19 @@ import { cn } from "../../lib/utils";
 import ChatMarkdown from "../ChatMarkdown";
 import { Alert, AlertDescription } from "../ui/alert";
 import { Badge } from "../ui/badge";
-import { resolveExternalWebLinkHref } from "./externalLinkContextMenu";
 import { fileToolResultFrameClassName } from "./FileToolResult";
 import { MarkdownTable } from "./MarkdownTable";
-import { WebSearchResultLink } from "./WebSearchResultLink";
+import {
+  ToolOutputEmpty,
+  ToolOutputErrors,
+  ToolOutputHeader,
+  ToolOutputSection,
+  ToolOutputStatus,
+  toolOutputMonoClassName,
+  type ToolOutputTone,
+} from "./ToolOutputParts";
 
 const MAX_RENDERED_ROWS = 100;
-
-const monoClassName =
-  "font-mono text-(length:--font-size-code,var(--text-2xs)) leading-relaxed whitespace-pre-wrap break-words select-text";
-
-const sectionLabelClassName =
-  "text-3xs font-medium tracking-wide text-muted-foreground/80 uppercase";
 
 const NUMERIC_TYPE =
   /^(?:tinyint|smallint|int|integer|bigint|long|short|byte|float|double|real|decimal|numeric)\b/i;
@@ -35,20 +36,20 @@ interface GenieContext {
   readonly cwd: string | undefined;
 }
 
-function statusDotClassName(status: GenieResponseStatus) {
+function statusTone(status: GenieResponseStatus): ToolOutputTone {
   switch (status) {
     case "completed":
-      return "bg-success";
+      return "success";
     case "failed":
-      return "bg-destructive";
+      return "error";
     case "incomplete":
     case "pending_approval":
     case "cancellation_requested":
-      return "bg-warning";
+      return "warning";
     case "in_progress":
-      return "bg-info";
+      return "info";
     case "unknown":
-      return "bg-muted-foreground/50";
+      return "muted";
   }
 }
 
@@ -63,12 +64,7 @@ function GenieStatus({ status }: { readonly status: GenieResponseStatus }) {
     cancellation_requested: gt({ context: "Genie response status" })`Cancellation requested`,
     unknown: gt({ context: "Genie response status" })`Unknown`,
   }[status];
-  return (
-    <span className="inline-flex shrink-0 items-center gap-1.5 font-medium text-muted-foreground">
-      <span aria-hidden className={cn("size-1.5 rounded-full", statusDotClassName(status))} />
-      {label}
-    </span>
-  );
+  return <ToolOutputStatus tone={statusTone(status)} label={label} />;
 }
 
 function GenieHeader(props: {
@@ -76,30 +72,14 @@ function GenieHeader(props: {
   readonly deepLink: string | undefined;
   readonly threadRef: ScopedThreadRef;
 }) {
-  const safeHref = resolveExternalWebLinkHref(props.deepLink);
-  if (!props.children && !safeHref) return null;
   return (
-    <div className="flex min-w-0 items-center gap-2">
-      <div className="flex min-w-0 flex-1 items-center gap-2">{props.children}</div>
-      {safeHref ? (
-        <WebSearchResultLink
-          href={safeHref}
-          threadRef={props.threadRef}
-          className="shrink-0 font-normal text-muted-foreground hover:text-foreground"
-        >
-          <T>Open in Genie</T>
-        </WebSearchResultLink>
-      ) : null}
-    </div>
-  );
-}
-
-function GenieSection(props: { readonly label?: ReactNode; readonly children: ReactNode }) {
-  return (
-    <section className="space-y-1">
-      {props.label ? <h4 className={sectionLabelClassName}>{props.label}</h4> : null}
+    <ToolOutputHeader
+      href={props.deepLink}
+      threadRef={props.threadRef}
+      linkLabel={<T>Open in Genie</T>}
+    >
       {props.children}
-    </section>
+    </ToolOutputHeader>
   );
 }
 
@@ -137,11 +117,11 @@ function GenieQueries({
   const queries = items.filter((query) => query.sql?.trim());
   if (queries.length === 0) return null;
   return (
-    <GenieSection label={<T>SQL</T>}>
+    <ToolOutputSection label={<T>SQL</T>}>
       {queries.map((query) => (
         <GenieMarkdown key={query.itemId} text={sqlFence(query.sql ?? "")} context={context} />
       ))}
-    </GenieSection>
+    </ToolOutputSection>
   );
 }
 
@@ -156,23 +136,6 @@ function GenieSteps({ items }: { readonly items: ReadonlyArray<string> }) {
         </li>
       ))}
     </ol>
-  );
-}
-
-function GenieErrors({ items }: { readonly items: ReadonlyArray<string> }) {
-  if (items.length === 0) return null;
-  return (
-    <Alert variant="error" size="compact">
-      <CircleAlertIcon />
-      <AlertDescription>
-        {items.map((text, index) => (
-          // oxlint-disable-next-line react/no-array-index-key -- messages can repeat
-          <p key={`${index}:${text}`} className="wrap-anywhere">
-            {text}
-          </p>
-        ))}
-      </AlertDescription>
-    </Alert>
   );
 }
 
@@ -219,7 +182,7 @@ function GenieQueryResult({
           </span>
         ) : null}
       </GenieHeader>
-      {output.error ? <GenieErrors items={[output.error]} /> : null}
+      {output.error ? <ToolOutputErrors items={[output.error]} /> : null}
       {output.columns.length > 0 ? (
         <div className={cn("overflow-x-auto", fileToolResultFrameClassName)}>
           <MarkdownTable className="w-full border-collapse text-xs tabular-nums">
@@ -302,7 +265,7 @@ function GenieEntryList(props: {
             <p
               className={cn(
                 "wrap-anywhere text-muted-foreground",
-                entry.mono ? monoClassName : undefined,
+                entry.mono ? toolOutputMonoClassName : undefined,
               )}
             >
               {entry.body}
@@ -312,10 +275,6 @@ function GenieEntryList(props: {
       ))}
     </ul>
   );
-}
-
-function GenieEmpty({ children }: { readonly children: ReactNode }) {
-  return <p className="text-muted-foreground italic">{children}</p>;
 }
 
 export function GenieToolOutputView(props: {
@@ -355,15 +314,15 @@ export function GenieToolOutputView(props: {
       ) : null}
 
       {output.kind === "cancel" ? (
-        <GenieEmpty>
+        <ToolOutputEmpty>
           <T>Cancellation requested.</T>
-        </GenieEmpty>
+        </ToolOutputEmpty>
       ) : null}
 
       {output.kind === "ontology-search" ? (
         <>
           {output.pages.length > 0 ? (
-            <GenieSection label={<T>Pages</T>}>
+            <ToolOutputSection label={<T>Pages</T>}>
               <GenieEntryList
                 entries={output.pages.map((page) => ({
                   key: page.name,
@@ -372,10 +331,10 @@ export function GenieToolOutputView(props: {
                   badge: page.state === "DRAFT" ? page.state.toLowerCase() : undefined,
                 }))}
               />
-            </GenieSection>
+            </ToolOutputSection>
           ) : null}
           {output.snippets.length > 0 ? (
-            <GenieSection label={<T>Snippets</T>}>
+            <ToolOutputSection label={<T>Snippets</T>}>
               <GenieEntryList
                 entries={output.snippets.map((snippet) => ({
                   key: snippet.id,
@@ -384,14 +343,14 @@ export function GenieToolOutputView(props: {
                   mono: snippet.type === "metric_definition" || snippet.type === "join_hint",
                 }))}
               />
-            </GenieSection>
+            </ToolOutputSection>
           ) : null}
           {output.pages.length === 0 && output.snippets.length === 0 ? (
-            <GenieEmpty>
+            <ToolOutputEmpty>
               <T>No results.</T>
-            </GenieEmpty>
+            </ToolOutputEmpty>
           ) : null}
-          <GenieErrors items={output.errors} />
+          <ToolOutputErrors items={output.errors} />
         </>
       ) : null}
 
@@ -405,9 +364,9 @@ export function GenieToolOutputView(props: {
             }))}
           />
         ) : (
-          <GenieEmpty>
+          <ToolOutputEmpty>
             <T>No domains.</T>
-          </GenieEmpty>
+          </ToolOutputEmpty>
         )
       ) : null}
 
@@ -417,7 +376,7 @@ export function GenieToolOutputView(props: {
             <Badge size="sm" variant="outline">
               {output.assetType.toLowerCase()}
             </Badge>
-            <span className={cn("min-w-0 truncate text-muted-foreground", monoClassName)}>
+            <span className={cn("min-w-0 truncate text-muted-foreground", toolOutputMonoClassName)}>
               {output.assetId}
             </span>
           </p>
@@ -438,15 +397,15 @@ export function GenieToolOutputView(props: {
               </T>
             </p>
           ) : null}
-          <GenieErrors items={output.linkErrors} />
+          <ToolOutputErrors items={output.linkErrors} />
         </>
       ) : null}
 
       {output.kind === "ontology-feedback" ? (
         output.accepted ? (
-          <GenieEmpty>
+          <ToolOutputEmpty>
             <T>Feedback submitted.</T>
-          </GenieEmpty>
+          </ToolOutputEmpty>
         ) : (
           <Alert variant="error" size="compact">
             <CircleAlertIcon />
@@ -457,7 +416,7 @@ export function GenieToolOutputView(props: {
         )
       ) : null}
 
-      {output.kind === "error" ? <GenieErrors items={[output.message]} /> : null}
+      {output.kind === "error" ? <ToolOutputErrors items={[output.message]} /> : null}
     </div>
   );
 }

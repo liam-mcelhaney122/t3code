@@ -1152,6 +1152,25 @@ export const ObservabilitySettings = Schema.Struct({
 });
 export type ObservabilitySettings = typeof ObservabilitySettings.Type;
 
+export const DatabricksExtraTarget = Schema.Struct({
+  kind: Schema.Literals(["job", "pipeline"]),
+  id: TrimmedNonEmptyString.check(Schema.isMaxLength(128)),
+});
+export type DatabricksExtraTarget = typeof DatabricksExtraTarget.Type;
+
+/** Not a secret: the profile names a Databricks CLI profile on the host, which holds the token. */
+export const DatabricksSettings = Schema.Struct({
+  /** Empty uses the profile `databricks auth profiles` marks as default. */
+  profile: TrimmedString.check(Schema.isMaxLength(128)).pipe(
+    Schema.withDecodingDefault(Effect.succeed("")),
+  ),
+  /** Jobs and pipelines agents may start in addition to the project bundle's own. */
+  extraTargets: Schema.Array(DatabricksExtraTarget)
+    .check(Schema.isMaxLength(100))
+    .pipe(Schema.withDecodingDefault(Effect.succeed([]))),
+});
+export type DatabricksSettings = typeof DatabricksSettings.Type;
+
 export const SourceControlWritingStyleMode = Schema.Literals([
   "repo_conventions",
   "conventional_commits",
@@ -1751,6 +1770,7 @@ export const ServerSettings = Schema.Struct({
     Schema.withDecodingDefault(Effect.succeed({})),
   ),
   observability: ObservabilitySettings.pipe(Schema.withDecodingDefault(Effect.succeed({}))),
+  databricks: DatabricksSettings.pipe(Schema.withDecodingDefault(Effect.succeed({}))),
   sourceControlHosts: Schema.Record(Schema.String, SourceControlHostSettings).pipe(
     Schema.withDecodingDefault(Effect.succeed({})),
   ),
@@ -1825,6 +1845,7 @@ const SPARSE_NESTED_SETTINGS_KEYS: ReadonlySet<string> = new Set([
   "agentFeedback",
   "cloudSpeechCredentials",
   "observability",
+  "databricks",
   "sourceControlWritingStyle",
 ]);
 
@@ -2423,6 +2444,14 @@ export const ServerSettingsPatch = Schema.Struct({
       otlpTracesUrl: Schema.optionalKey(TrimmedString),
       otlpMetricsUrl: Schema.optionalKey(TrimmedString),
       otlpLogsUrl: Schema.optionalKey(TrimmedString),
+    }),
+  ),
+  databricks: Schema.optionalKey(
+    Schema.Struct({
+      profile: Schema.optionalKey(TrimmedString.check(Schema.isMaxLength(128))),
+      extraTargets: Schema.optionalKey(
+        Schema.Array(DatabricksExtraTarget).check(Schema.isMaxLength(100)),
+      ),
     }),
   ),
   /** Merges per host, replacing patched fields whole; redaction markers retain secrets, empty secrets remove them. A non-empty token map keeps the saved tokens of hosts it omits; an empty map clears them all. */

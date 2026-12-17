@@ -6706,6 +6706,86 @@
       }
     ]
   ],
+  "3ce16d770b2cca59": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Databricks ターゲットを ", ["count"], " 回一覧表示しました"],
+        "one": ["Databricks ターゲットを ", ["count"], " 回一覧表示しました"]
+      }
+    ]
+  ],
+  "8efc3e935c8ca0c5": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Databricks ターゲットの一覧表示を ", ["count"], " 回試行しました"],
+        "one": ["Databricks ターゲットの一覧表示を ", ["count"], " 回試行しました"]
+      }
+    ]
+  ],
+  "8d72d923a3f78117": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Databricks の実行を ", ["count"], " 件開始しました"],
+        "one": ["Databricks の実行を ", ["count"], " 件開始しました"]
+      }
+    ]
+  ],
+  "2439491c30c9deb2": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Databricks の実行 ", ["count"], " 件の開始を試行しました"],
+        "one": ["Databricks の実行 ", ["count"], " 件の開始を試行しました"]
+      }
+    ]
+  ],
+  "20b060694c9b7b13": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Databricks の実行を ", ["count"], " 回確認しました"],
+        "one": ["Databricks の実行を ", ["count"], " 回確認しました"]
+      }
+    ]
+  ],
+  "9185600011170150": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Databricks の実行の確認を ", ["count"], " 回試行しました"],
+        "one": ["Databricks の実行の確認を ", ["count"], " 回試行しました"]
+      }
+    ]
+  ],
+  "a46b95ad95193710": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Databricks の実行を ", ["count"], " 件キャンセルしました"],
+        "one": ["Databricks の実行を ", ["count"], " 件キャンセルしました"]
+      }
+    ]
+  ],
+  "bf20c444e938f0ae": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Databricks の実行 ", ["count"], " 件のキャンセルを試行しました"],
+        "one": ["Databricks の実行 ", ["count"], " 件のキャンセルを試行しました"]
+      }
+    ]
+  ],
   "5887433c45d03e78": "スレッドをコピーしました",
   "f8dd92a3549f906f": "スレッドをコピーできませんでした",
   "86dc00963b0c0848": "PR のリンクをコピーしました",
@@ -7913,6 +7993,21 @@
   "08a665e9d68c0120": "ライブ文字起こしに接続できませんでした。",
   "e5dd1bc7e06d05c5": "マイクの音声を送信できませんでした。",
   "2aa7bc5b038bc9b2": "ライブ文字起こしを完了できませんでした。",
+  "83c5d65e590f0b08": "キュー待ち",
+  "fd49e3bd36e547c9": "保留中",
+  "5a1545e56640ef5b": "実行中",
+  "a41fb155371a8330": "停止中",
+  "9e7507a211e0b341": "成功",
+  "d315bccdc01e5ff1": "失敗",
+  "e0ab992067f9e380": "キャンセル済み",
+  "6e03497ef8839b98": "タイムアウト",
+  "7bb33b3f84f8d3c7": "スキップ済み",
+  "ba2e3cc5754e5caa": "ブロック中",
+  "0c401ce6c6b83271": "再試行待ち",
+  "19b4e6906ff22ec1": "不明",
+  "b174fd7820751787": "初期化中",
+  "9bcc17062b713c2a": "テーブルを設定中",
+  "4e5c6dc609980554": "完了",
   "9f6c523d5c8281ea": "In progress",
   "536babcb2c224447": "Completed",
   "3d08eca2d7d43f67": "Incomplete",
@@ -7921,11 +8016,48 @@
   "de2571fe80789a62": "Unknown",
   "b2733172573ff677": ["Open in Databricks: ", ["url"]],
   "95fc595274fe6740": ["Status: ", ["status"]],
+  "22564074ba3f2822": "ソース",
+  "00df7ea0240412b6": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 行書き込み済み"],
+        "one": [["count"], " 行書き込み済み"]
+      }
+    ]
+  ],
+  "be4dec389b5b5548": [["count"], " 行破棄"],
+  "b2ea39a975986614": [["inputs"], " の後"],
+  "4d76c55c33a91e34": ["他 ", ["count"], " 件"],
+  "ce8ded1e1d84b23e": "待機がタイムアウトしました。実行はまだアクティブです。",
+  "33b8648a80756b90": ["ステージ: ", ["stage"]],
+  "abe47ef3cb455a44": [
+    "テスト: 成功 ",
+    ["passed"],
+    "、失敗 ",
+    ["failed"],
+    "、スキップ ",
+    ["skipped"],
+    "、エラー ",
+    ["errors"]
+  ],
+  "8d0979bc3ecc1648": ["所要時間: ", ["duration"]],
+  "d76823a36c98f5aa": "失敗したテスト:",
+  "2274d2cd9f2f4ac5": ["レポート: ", ["path"]],
+  "06f1693d7e285bff": "データセット:",
+  "0ef97cff8d9c3611": ["タスク: ", ["total"], " 件中 ", ["done"], " 件完了"],
+  "ec3407e343bbf1ee": ["タスク: ", ["task"]],
+  "509b1375ab9d9c62": "以前の出力は表示されていません。",
   "8023339b50b840a9": ["Question: ", ["question"]],
   "f46bc334e321729e": "Answer:",
   "29e9165f32122e6e": "Progress:",
   "4e3720f46cb2c3a8": "SQL:",
   "c5f68c97473d77fa": ["Error: ", ["error"]],
+  "5b911ae66eff5555": "テストケースはありません。",
+  "d2b5a5f213f87091": ["プロファイル: ", ["profile"]],
+  "80e323cdddceca23": "許可されたジョブまたはパイプラインはありません。",
+  "f2713f6dee9b0d41": "Databricks がエラーを返しました。",
   "d0706888585d1e0a": ["Query state: ", ["state"]],
   "555e6784f3550d45": "No rows.",
   "ad136a66b4910b40": [
@@ -13537,6 +13669,146 @@
         "inProgress": "T3 ツールを検索しています",
         "other": "T3 ツールを検索しています",
         "stopped": "T3 ツールの検索を中止しました"
+      }
+    ]
+  ],
+  "159fd7a56039358b": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Databricks のジョブとパイプラインを一覧表示しました",
+        "declined": "Databricks のジョブとパイプラインの一覧表示を拒否しました",
+        "failed": "Databricks のジョブとパイプラインを一覧表示できませんでした",
+        "inProgress": "Databricks のジョブとパイプラインを一覧表示中",
+        "other": "Databricks のジョブとパイプラインを一覧表示中",
+        "stopped": "Databricks のジョブとパイプラインの一覧表示を停止しました"
+      }
+    ]
+  ],
+  "e10c388d5e92cec2": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Databricks ジョブを実行しました",
+        "declined": "Databricks ジョブの実行を拒否しました",
+        "failed": "Databricks ジョブを実行できませんでした",
+        "inProgress": "Databricks ジョブを実行中",
+        "other": "Databricks ジョブを実行中",
+        "stopped": "Databricks ジョブの実行を停止しました"
+      }
+    ]
+  ],
+  "2aa760b68db269e3": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Databricks パイプラインの更新を開始しました",
+        "declined": "Databricks パイプラインの更新の開始を拒否しました",
+        "failed": "Databricks パイプラインの更新を開始できませんでした",
+        "inProgress": "Databricks パイプラインの更新を開始中",
+        "other": "Databricks パイプラインの更新を開始中",
+        "stopped": "Databricks パイプラインの更新の開始を停止しました"
+      }
+    ]
+  ],
+  "e0a8e72787862195": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Databricks でテストを実行しました",
+        "declined": "Databricks でのテスト実行を拒否しました",
+        "failed": "Databricks でテストを実行できませんでした",
+        "inProgress": "Databricks でテストを実行中",
+        "other": "Databricks でテストを実行中",
+        "stopped": "Databricks でのテスト実行を停止しました"
+      }
+    ]
+  ],
+  "271259ca10237a06": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Databricks の実行を確認しました",
+        "declined": "Databricks の実行の確認を拒否しました",
+        "failed": "Databricks の実行を確認できませんでした",
+        "inProgress": "Databricks の実行を確認中",
+        "other": "Databricks の実行を確認中",
+        "stopped": "Databricks の実行の確認を停止しました"
+      }
+    ]
+  ],
+  "324144be8f1a75c9": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Databricks の実行を待機しました",
+        "declined": "Databricks の実行の待機を拒否しました",
+        "failed": "Databricks の実行を待機できませんでした",
+        "inProgress": "Databricks の実行を待機中",
+        "other": "Databricks の実行を待機中",
+        "stopped": "Databricks の実行の待機を停止しました"
+      }
+    ]
+  ],
+  "264d6f6c00e22c6c": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Databricks の実行出力を読み取りました",
+        "declined": "Databricks の実行出力の読み取りを拒否しました",
+        "failed": "Databricks の実行出力を読み取れませんでした",
+        "inProgress": "Databricks の実行出力を読み取り中",
+        "other": "Databricks の実行出力を読み取り中",
+        "stopped": "Databricks の実行出力の読み取りを停止しました"
+      }
+    ]
+  ],
+  "ab3d6f8575da0e48": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Databricks のテスト結果を読み取りました",
+        "declined": "Databricks のテスト結果の読み取りを拒否しました",
+        "failed": "Databricks のテスト結果を読み取れませんでした",
+        "inProgress": "Databricks のテスト結果を読み取り中",
+        "other": "Databricks のテスト結果を読み取り中",
+        "stopped": "Databricks のテスト結果の読み取りを停止しました"
+      }
+    ]
+  ],
+  "30486ed03989ee94": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Databricks の実行をキャンセルしました",
+        "declined": "Databricks の実行のキャンセルを拒否しました",
+        "failed": "Databricks の実行をキャンセルできませんでした",
+        "inProgress": "Databricks の実行をキャンセル中",
+        "other": "Databricks の実行をキャンセル中",
+        "stopped": "Databricks の実行のキャンセルを停止しました"
+      }
+    ]
+  ],
+  "ccf4436851c3cf1e": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Databricks の実行を修復しました",
+        "declined": "Databricks の実行の修復を拒否しました",
+        "failed": "Databricks の実行を修復できませんでした",
+        "inProgress": "Databricks の実行を修復中",
+        "other": "Databricks の実行を修復中",
+        "stopped": "Databricks の実行の修復を停止しました"
       }
     ]
   ],

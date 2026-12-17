@@ -95,6 +95,7 @@ import {
 import * as DateTime from "effect/DateTime";
 import { mSource, msg, plural, part, type M, type Msg } from "gt-i18n";
 import { runStopReasonLabel } from "../contractLabels.ts";
+import { databricksFinalRunKey, databricksToolOutput } from "./databricksToolOutput.ts";
 import { IDLE_COMPACTION_TITLES, IDLE_COMPACTING_LABELS } from "../userMessage.ts";
 
 export type PendingApproval = ThreadPendingApproval;
@@ -223,6 +224,15 @@ type RawThreadFeedEntry = (
       readonly revision: string;
       readonly app: McpAppReference;
     }
+  | {
+      readonly type: "databricks-run";
+      readonly id: string;
+      readonly createdAt: string;
+      readonly runId: RunId | null;
+      readonly name: string;
+      /** The tool row whose final run result the card shows; its output may be omitted. */
+      readonly projectedItem: ThreadHistoryRow;
+    }
 ) & { readonly historyEndOrdinal?: number | undefined };
 
 export type ThreadFeedEntry = ThreadFeedEntryContent & {
@@ -241,7 +251,15 @@ export function feedEntryHistoryEndOrdinal(entry: ThreadFeedEntry): number | und
 type ThreadFeedEntryContent =
   | Extract<
       RawThreadFeedEntry,
-      { type: "message" | "html-render" | "home-widget" | "sent-message" | "mcp-app" }
+      {
+        type:
+          | "message"
+          | "html-render"
+          | "home-widget"
+          | "sent-message"
+          | "mcp-app"
+          | "databricks-run";
+      }
     >
   | {
       readonly type: "activity-group";
@@ -270,7 +288,7 @@ type ThreadFeedEntryContent =
       readonly toolIcon?: WorkLogPresentationEntry["toolIcon"];
       /** The group's tool source, so a client can show an icon the provider didn't send. */
       readonly toolSourceKey?: string;
-      readonly summaryToolIcon?: "browser" | "device" | "t3-code" | "pull-request";
+      readonly summaryToolIcon?: "browser" | "device" | "t3-code" | "pull-request" | "databricks";
       readonly hasFailure: boolean;
       readonly live: boolean;
       readonly shimmer: boolean;
@@ -1474,7 +1492,8 @@ function feedEntryFoldRunId(entry: ThreadFeedEntry, runlessKey: RunId | null): R
     entry.type === "html-render" ||
     entry.type === "home-widget" ||
     entry.type === "sent-message" ||
-    entry.type === "mcp-app"
+    entry.type === "mcp-app" ||
+    entry.type === "databricks-run"
     ? (entry.runId ?? runlessKey)
     : null;
 }
@@ -1917,6 +1936,7 @@ function staysOutOfFold(entry: ThreadFeedEntry): boolean {
     entry.type === "home-widget" ||
     entry.type === "sent-message" ||
     entry.type === "mcp-app" ||
+    entry.type === "databricks-run" ||
     (entry.type === "activity-group" &&
       entry.activities.some(
         (activity) =>
@@ -3161,12 +3181,30 @@ function liveToolActivitySummary(
   );
 }
 
+// Every build scans all rows; parsing a Databricks output once per item keeps that cheap.
+const databricksRunKeyCache = new WeakMap<OrchestrationV2TurnItem, string | null>();
+
+function cachedDatabricksFinalRunKey(item: OrchestrationV2TurnItem): string | undefined {
+  if (item.type !== "dynamic_tool") return undefined;
+  let key = databricksRunKeyCache.get(item);
+  if (key === undefined) {
+    key = databricksFinalRunKey(item) ?? null;
+    databricksRunKeyCache.set(item, key);
+  }
+  return key ?? undefined;
+}
+
+function databricksCardId(row: ThreadHistoryRow): string {
+  return `databricks-run:${row.visibility}:${row.sourceThreadId}:${row.sourceItemId}`;
+}
+
 interface ThreadFeedBuild {
   readonly rows: ReadonlyArray<OrchestrationV2ProjectedTurnItem>;
   readonly locale: string | undefined;
   readonly attempts: ReadonlyArray<OrchestrationV2RunAttempt> | undefined;
   readonly nodes: ReadonlyArray<OrchestrationV2ExecutionNode> | undefined;
   readonly foldedAnswerRunIdByMessageId: ReadonlyMap<string, RunId | null>;
+  readonly databricksCardIdByRun: ReadonlyMap<string, string>;
   readonly delegatedChildrenByRun: ReadonlyMap<RunId, ReadonlySet<string>>;
   readonly feed: ReadonlyArray<ThreadFeedEntry>;
   /** Grouping is empty before `row`: the rows before it produced `feed.slice(0, feedLength)`. */
@@ -3260,7 +3298,14 @@ export function buildThreadFeed(
   // An answer that started a later run stays a normal message at that run's position.
   const foldedAnswerRunIdByMessageId = new Map<string, RunId | null>();
   const delegatedChildrenByRun = new Map<RunId, Set<string>>();
-  for (const { item } of visibleTurnItems) {
+  // A later final result of the same Databricks run replaces the earlier card.
+  const databricksCardIdByRun = new Map<string, string>();
+  for (const row of visibleTurnItems) {
+    const { item } = row;
+    const databricksRunKey = cachedDatabricksFinalRunKey(item);
+    if (databricksRunKey !== undefined) {
+      databricksCardIdByRun.set(databricksRunKey, databricksCardId(row));
+    }
     if (item.type === "user_input_request" && item.questionAnswer) {
       foldedAnswerRunIdByMessageId.set(`async-answer:${item.questionAnswer.requestId}`, item.runId);
     } else if (item.type === "subagent" && item.origin === "app_owned" && item.runId !== null) {
@@ -3280,6 +3325,7 @@ export function buildThreadFeed(
     previous.attempts === options?.attempts &&
     previous.nodes === options?.nodes &&
     mapsEqual(previous.foldedAnswerRunIdByMessageId, foldedAnswerRunIdByMessageId) &&
+    mapsEqual(previous.databricksCardIdByRun, databricksCardIdByRun) &&
     setMapsEqual(previous.delegatedChildrenByRun, delegatedChildrenByRun)
   ) {
     const firstChanged = firstChangedIndex(previous.rows, visibleTurnItems);
@@ -3296,6 +3342,7 @@ export function buildThreadFeed(
 
   const entries: RawThreadFeedEntry[] = [];
   const entryRows: number[] = [];
+  const latestDatabricksCardIds = new Set(databricksCardIdByRun.values());
   // A stopped compaction's own row already says it stopped. A `/compact` run stopped
   // before its provider started has no such row, so it keeps the interrupted one.
   const compactPromptRunIds = new Set<RunId>();
@@ -3338,6 +3385,7 @@ export function buildThreadFeed(
     const cached = projectedEntriesCache.get(row);
     if (cached?.attemptId === attemptId && cached.locale === locale) {
       for (const entry of cached.entries) {
+        if (entry.type === "databricks-run" && !latestDatabricksCardIds.has(entry.id)) continue;
         entries.push(entry);
         entryRows.push(index);
       }
@@ -3457,8 +3505,22 @@ export function buildThreadFeed(
         app,
       });
     }
+    if (cachedDatabricksFinalRunKey(item) !== undefined) {
+      const output = databricksToolOutput(item);
+      rowEntries.push({
+        type: "databricks-run",
+        id: databricksCardId(row),
+        historyEndOrdinal: item.ordinal,
+        createdAt,
+        runId: item.runId,
+        name:
+          output?.kind === "run" ? output.run.name : output?.kind === "compact" ? output.name : "",
+        projectedItem: row,
+      });
+    }
     projectedEntriesCache.set(row, { attemptId, locale, entries: rowEntries });
     for (const entry of rowEntries) {
+      if (entry.type === "databricks-run" && !latestDatabricksCardIds.has(entry.id)) continue;
       entries.push(entry);
       entryRows.push(index);
     }
@@ -3527,6 +3589,7 @@ export function buildThreadFeed(
             attempts: options?.attempts,
             nodes: options?.nodes,
             foldedAnswerRunIdByMessageId,
+            databricksCardIdByRun,
             delegatedChildrenByRun,
             feed,
             restarts,

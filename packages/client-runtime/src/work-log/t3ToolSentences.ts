@@ -2025,4 +2025,174 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
         )}`,
     },
   ],
+  [
+    "List\nListing\nListed\nDatabricks jobs and pipelines",
+    {
+      detail: ({ status }: { status: string }) =>
+        msg`${select(
+          { status },
+          {
+            inProgress: "Listing Databricks jobs and pipelines",
+            completed: "Listed Databricks jobs and pipelines",
+            failed: "Failed to list Databricks jobs and pipelines",
+            declined: "Declined to list Databricks jobs and pipelines",
+            stopped: "Stopped listing Databricks jobs and pipelines",
+            other: "Listing Databricks jobs and pipelines",
+          },
+        )}`,
+    },
+  ],
+  [
+    "Run\nRunning\nRan\na Databricks job",
+    {
+      detail: ({ status }: { status: string }) =>
+        msg`${select(
+          { status },
+          {
+            inProgress: "Running a Databricks job",
+            completed: "Ran a Databricks job",
+            failed: "Failed to run a Databricks job",
+            declined: "Declined to run a Databricks job",
+            stopped: "Stopped running a Databricks job",
+            other: "Running a Databricks job",
+          },
+        )}`,
+    },
+  ],
+  [
+    "Start\nStarting\nStarted\na Databricks pipeline update",
+    {
+      detail: ({ status }: { status: string }) =>
+        msg`${select(
+          { status },
+          {
+            inProgress: "Starting a Databricks pipeline update",
+            completed: "Started a Databricks pipeline update",
+            failed: "Failed to start a Databricks pipeline update",
+            declined: "Declined to start a Databricks pipeline update",
+            stopped: "Stopped starting a Databricks pipeline update",
+            other: "Starting a Databricks pipeline update",
+          },
+        )}`,
+    },
+  ],
+  [
+    "Run\nRunning\nRan\ntests on Databricks",
+    {
+      detail: ({ status }: { status: string }) =>
+        msg`${select(
+          { status },
+          {
+            inProgress: "Running tests on Databricks",
+            completed: "Ran tests on Databricks",
+            failed: "Failed to run tests on Databricks",
+            declined: "Declined to run tests on Databricks",
+            stopped: "Stopped running tests on Databricks",
+            other: "Running tests on Databricks",
+          },
+        )}`,
+    },
+  ],
+  [
+    "Check\nChecking\nChecked\na Databricks run",
+    {
+      detail: ({ status }: { status: string }) =>
+        msg`${select(
+          { status },
+          {
+            inProgress: "Checking a Databricks run",
+            completed: "Checked a Databricks run",
+            failed: "Failed to check a Databricks run",
+            declined: "Declined to check a Databricks run",
+            stopped: "Stopped checking a Databricks run",
+            other: "Checking a Databricks run",
+          },
+        )}`,
+    },
+  ],
+  [
+    "Wait for\nWaiting for\nWaited for\na Databricks run",
+    {
+      detail: ({ status }: { status: string }) =>
+        msg`${select(
+          { status },
+          {
+            inProgress: "Waiting for a Databricks run",
+            completed: "Waited for a Databricks run",
+            failed: "Failed to wait for a Databricks run",
+            declined: "Declined to wait for a Databricks run",
+            stopped: "Stopped waiting for a Databricks run",
+            other: "Waiting for a Databricks run",
+          },
+        )}`,
+    },
+  ],
+  [
+    "Read\nReading\nRead\nDatabricks run output",
+    {
+      detail: ({ status }: { status: string }) =>
+        msg`${select(
+          { status },
+          {
+            inProgress: "Reading Databricks run output",
+            completed: "Read Databricks run output",
+            failed: "Failed to read Databricks run output",
+            declined: "Declined to read Databricks run output",
+            stopped: "Stopped reading Databricks run output",
+            other: "Reading Databricks run output",
+          },
+        )}`,
+    },
+  ],
+  [
+    "Read\nReading\nRead\nDatabricks test results",
+    {
+      detail: ({ status }: { status: string }) =>
+        msg`${select(
+          { status },
+          {
+            inProgress: "Reading Databricks test results",
+            completed: "Read Databricks test results",
+            failed: "Failed to read Databricks test results",
+            declined: "Declined to read Databricks test results",
+            stopped: "Stopped reading Databricks test results",
+            other: "Reading Databricks test results",
+          },
+        )}`,
+    },
+  ],
+  [
+    "Cancel\nCanceling\nCanceled\na Databricks run",
+    {
+      detail: ({ status }: { status: string }) =>
+        msg`${select(
+          { status },
+          {
+            inProgress: "Canceling a Databricks run",
+            completed: "Canceled a Databricks run",
+            failed: "Failed to cancel a Databricks run",
+            declined: "Declined to cancel a Databricks run",
+            stopped: "Stopped canceling a Databricks run",
+            other: "Canceling a Databricks run",
+          },
+        )}`,
+    },
+  ],
+  [
+    "Repair\nRepairing\nRepaired\na Databricks run",
+    {
+      detail: ({ status }: { status: string }) =>
+        msg`${select(
+          { status },
+          {
+            inProgress: "Repairing a Databricks run",
+            completed: "Repaired a Databricks run",
+            failed: "Failed to repair a Databricks run",
+            declined: "Declined to repair a Databricks run",
+            stopped: "Stopped repairing a Databricks run",
+            other: "Repairing a Databricks run",
+          },
+        )}`,
+    },
+  ],
 ]);

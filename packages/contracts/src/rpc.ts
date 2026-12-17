@@ -7,6 +7,16 @@ import {
 } from "./orchestrationV2.ts";
 import { OrchestrationDispatchCommandError } from "./orchestrationDispatch.ts";
 import {
+  DATABRICKS_RUNS_WS_METHODS,
+  DatabricksRunError,
+  DatabricksRunLogs,
+  DatabricksRunLogsInput,
+  DatabricksRunSnapshot,
+  DatabricksRunTarget,
+  DatabricksTestCasesInput,
+  DatabricksTestCasesPage,
+} from "./databricksRuns.ts";
+import {
   AgentMcpServers,
   AgentToolsList,
   AgentToolsListError,
@@ -2515,6 +2525,33 @@ const WsOrchestrationV2SubscribeCommandOutputRpc = Rpc.make(
   },
 );
 
+const DatabricksRunsRpcError = Schema.Union([DatabricksRunError, EnvironmentAuthorizationError]);
+
+const WsDatabricksRunsSubscribeRpc = Rpc.make(DATABRICKS_RUNS_WS_METHODS.subscribe, {
+  payload: DatabricksRunTarget,
+  success: DatabricksRunSnapshot,
+  error: DatabricksRunsRpcError,
+  stream: true,
+});
+
+const WsDatabricksRunsGetRpc = Rpc.make(DATABRICKS_RUNS_WS_METHODS.get, {
+  payload: DatabricksRunTarget,
+  success: DatabricksRunSnapshot,
+  error: DatabricksRunsRpcError,
+});
+
+const WsDatabricksRunsLogsRpc = Rpc.make(DATABRICKS_RUNS_WS_METHODS.logs, {
+  payload: DatabricksRunLogsInput,
+  success: DatabricksRunLogs,
+  error: DatabricksRunsRpcError,
+});
+
+const WsDatabricksRunsTestCasesRpc = Rpc.make(DATABRICKS_RUNS_WS_METHODS.testCases, {
+  payload: DatabricksTestCasesInput,
+  success: DatabricksTestCasesPage,
+  error: DatabricksRunsRpcError,
+});
+
 const WsOrchestrationV2SubscribePromptSuggestionRpc = Rpc.make(
   ORCHESTRATION_V2_WS_METHODS.subscribePromptSuggestion,
   {
@@ -3035,4 +3072,8 @@ export const WsRpcGroup = RpcGroup.make(
   WsOrchestrationV2SubscribeThreadRpc,
   WsOrchestrationV2SubscribeCommandOutputRpc,
   WsOrchestrationV2SubscribePromptSuggestionRpc,
+  WsDatabricksRunsSubscribeRpc,
+  WsDatabricksRunsGetRpc,
+  WsDatabricksRunsLogsRpc,
+  WsDatabricksRunsTestCasesRpc,
 ).middleware(RpcScopeAuthorization);
