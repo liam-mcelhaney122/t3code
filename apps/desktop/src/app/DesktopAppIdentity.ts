@@ -105,8 +105,10 @@ export const make = Effect.gen(function* () {
       yield* electronApp.setAppUserModelId(environment.appUserModelId);
     }
 
-    // Packaged bundles carry their icon in Info.plist; setting it again overwrites the user's custom icon.
-    if (environment.platform === "darwin" && !environment.isPackaged) {
+    if (environment.platform === "darwin" && Option.isSome(environment.dockIconOverride)) {
+      yield* electronApp.setDockIcon(environment.dockIconOverride.value);
+    } else if (environment.platform === "darwin" && !environment.isPackaged) {
+      // Packaged bundles carry their icon in Info.plist; setting it again overwrites the user's custom icon.
       const iconPaths = yield* assets.iconPaths;
       yield* Option.match(iconPaths.png, {
         onNone: () => Effect.void,
