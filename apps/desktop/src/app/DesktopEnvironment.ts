@@ -143,6 +143,8 @@ function resolveDesktopRuntimeInfo(input: {
   };
 }
 
+const GENIE_DESKTOP_APP_USER_MODEL_ID = "local.genie.desktop";
+
 const make = Effect.fn("desktop.environment.make")(function* (
   input: MakeDesktopEnvironmentInput,
 ): Effect.fn.Return<DesktopEnvironment["Service"], Config.ConfigError, Path.Path> {
@@ -174,7 +176,11 @@ const make = Effect.fn("desktop.environment.make")(function* (
     isDevelopment,
     appVersion: input.appVersion,
   });
-  const displayName = branding.displayName;
+  // Genie Desktop runs beside T3 Code, so it needs its own name and Chromium profile.
+  const isolatedGenie =
+    Option.getOrUndefined(config.appUserModelIdOverride) === GENIE_DESKTOP_APP_USER_MODEL_ID &&
+    Option.isSome(config.t3Home);
+  const displayName = isolatedGenie ? "Genie Desktop" : branding.displayName;
   const stateDir = resolveDesktopStateDir({
     baseDir,
     isDevelopment,
@@ -198,7 +204,7 @@ const make = Effect.fn("desktop.environment.make")(function* (
     appPath: input.appPath,
     resourcesPath,
     homeDirectory,
-    appDataDirectory,
+    appDataDirectory: isolatedGenie ? path.join(baseDir, "chromium") : appDataDirectory,
     baseDir,
     configuredT3Home: config.t3Home,
     stateDir,
