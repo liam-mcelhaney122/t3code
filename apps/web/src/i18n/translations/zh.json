@@ -22083,5 +22083,15 @@
   "afcd3ff0d57176e6": "Pages",
   "2a715344f575bd7a": "Snippets",
   "9231cb5b309352c7": "Genie One SQL 仓库",
-  "5bd348bdb439e272": "Genie One 查询使用的 SQL 仓库 ID。本地代理会将其添加到每个 Genie One 问题中。留空则由 Genie One 选择仓库。"
+  "5bd348bdb439e272": "Genie One 查询使用的 SQL 仓库 ID。本地代理会将其添加到每个 Genie One 问题中。留空则由 Genie One 选择仓库。",
+  "a1af7203c8039542": "无服务器",
+  "7a16faff208518a8": "Pro",
+  "93f4f20f8c24f86a": "经典",
+  "3c04283a47647b4f": "运行中",
+  "fd9f3c881007b34d": "已停止",
+  "00139bf6bb6064db": "正在启动",
+  "b59bc49555a8a8b0": "正在停止",
+  "2f0fde5e3baefe6d": "刷新 SQL 仓库",
+  "35d1df8ddf678946": "让 Genie One 选择",
+  "06eb430eacd52ced": [["id"], "（未找到）"]
 }

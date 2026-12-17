@@ -23714,5 +23714,15 @@
   "afcd3ff0d57176e6": "Pages",
   "2a715344f575bd7a": "Snippets",
   "9231cb5b309352c7": "Almacén SQL de Genie One",
-  "5bd348bdb439e272": "ID del almacén SQL para las consultas de Genie One. Un proxy local la añade a cada pregunta de Genie One. Déjalo vacío para que Genie One elija un almacén."
+  "5bd348bdb439e272": "ID del almacén SQL para las consultas de Genie One. Un proxy local la añade a cada pregunta de Genie One. Déjalo vacío para que Genie One elija un almacén.",
+  "a1af7203c8039542": "Sin servidor",
+  "7a16faff208518a8": "Pro",
+  "93f4f20f8c24f86a": "Clásico",
+  "3c04283a47647b4f": "En ejecución",
+  "fd9f3c881007b34d": "Detenido",
+  "00139bf6bb6064db": "Iniciando",
+  "b59bc49555a8a8b0": "Deteniendo",
+  "2f0fde5e3baefe6d": "Actualizar almacenes SQL",
+  "35d1df8ddf678946": "Dejar que Genie One elija",
+  "06eb430eacd52ced": [["id"], " (no encontrado)"]
 }

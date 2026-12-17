@@ -22460,5 +22460,15 @@
   "afcd3ff0d57176e6": "Pages",
   "2a715344f575bd7a": "Snippets",
   "9231cb5b309352c7": "Genie One SQL 웨어하우스",
-  "5bd348bdb439e272": "Genie One 쿼리에 사용할 SQL 웨어하우스 ID입니다. 로컬 프록시가 각 Genie One 질문에 추가합니다. 비워 두면 Genie One이 웨어하우스를 선택합니다."
+  "5bd348bdb439e272": "Genie One 쿼리에 사용할 SQL 웨어하우스 ID입니다. 로컬 프록시가 각 Genie One 질문에 추가합니다. 비워 두면 Genie One이 웨어하우스를 선택합니다.",
+  "a1af7203c8039542": "서버리스",
+  "7a16faff208518a8": "Pro",
+  "93f4f20f8c24f86a": "클래식",
+  "3c04283a47647b4f": "실행 중",
+  "fd9f3c881007b34d": "중지됨",
+  "00139bf6bb6064db": "시작 중",
+  "b59bc49555a8a8b0": "중지 중",
+  "2f0fde5e3baefe6d": "SQL 웨어하우스 새로 고침",
+  "35d1df8ddf678946": "Genie One이 선택하도록 하기",
+  "06eb430eacd52ced": [["id"], " (찾을 수 없음)"]
 }

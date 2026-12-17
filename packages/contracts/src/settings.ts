@@ -707,6 +707,8 @@ export interface ProviderSettingsFormAnnotation {
   readonly descriptionLink?: { readonly label: string; readonly href: string } | undefined;
 
   readonly options?: ReadonlyArray<ProviderSettingsFormOption> | undefined;
+  /** Offers values the server lists; the text input stays for a value the list does not hold. */
+  readonly optionsSource?: "genieWarehouses" | undefined;
   /** Shows the field only while the named select field holds one of these values. */
   readonly visibleWhen?:
     | { readonly field: string; readonly values: ReadonlyArray<string> }
@@ -785,7 +787,11 @@ export const GenieSettings = makeProviderSettingsSchema({
       title: "Genie One SQL warehouse",
       description:
         "SQL warehouse ID for Genie One queries. A local proxy adds it to each Genie One question. Leave empty to let Genie One select a warehouse.",
-      providerSettingsForm: { placeholder: "e.g. 1234567890abcdef", clearWhenEmpty: "omit" },
+      providerSettingsForm: {
+        placeholder: "e.g. 1234567890abcdef",
+        clearWhenEmpty: "omit",
+        optionsSource: "genieWarehouses",
+      },
     }),
   ),
 });
