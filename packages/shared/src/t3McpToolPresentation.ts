@@ -97,12 +97,16 @@ export type T3McpToolSummaryAction =
   | "html-render"
   | "send-to-user"
   | "feedback"
-  | "tool-search";
+  | "tool-search"
+  | "databricks-targets"
+  | "databricks-run"
+  | "databricks-status"
+  | "databricks-cancel";
 
 export interface T3McpToolDefinition {
   readonly displayName: string;
   readonly labels: readonly [action: string, running: string, completed: string, detail: string];
-  readonly icon: "t3-code" | "browser" | "device" | "pull-request";
+  readonly icon: "t3-code" | "browser" | "device" | "pull-request" | "databricks";
   readonly summaryAction: T3McpToolSummaryAction;
 }
 
@@ -488,6 +492,56 @@ const T3_MCP_TOOL_DEFINITIONS = {
   send_to_user: tool(["Send", "Sending", "Sent", "a message"], "send-to-user"),
   t3_feedback: tool(["Write", "Writing", "Wrote", "T3 feedback"], "feedback"),
   tool_search: tool(["Search", "Searching", "Searched", "T3 tools"], "tool-search"),
+  databricks_targets_list: tool(
+    ["List", "Listing", "Listed", "Databricks jobs and pipelines"],
+    "databricks-targets",
+    "databricks",
+  ),
+  databricks_job_run: tool(
+    ["Run", "Running", "Ran", "a Databricks job"],
+    "databricks-run",
+    "databricks",
+  ),
+  databricks_pipeline_update: tool(
+    ["Start", "Starting", "Started", "a Databricks pipeline update"],
+    "databricks-run",
+    "databricks",
+  ),
+  databricks_tests_run: tool(
+    ["Run", "Running", "Ran", "tests on Databricks"],
+    "databricks-run",
+    "databricks",
+  ),
+  databricks_run_get: tool(
+    ["Check", "Checking", "Checked", "a Databricks run"],
+    "databricks-status",
+    "databricks",
+  ),
+  databricks_run_wait: tool(
+    ["Wait for", "Waiting for", "Waited for", "a Databricks run"],
+    "databricks-status",
+    "databricks",
+  ),
+  databricks_run_logs: tool(
+    ["Read", "Reading", "Read", "Databricks run output"],
+    "databricks-status",
+    "databricks",
+  ),
+  databricks_tests_result: tool(
+    ["Read", "Reading", "Read", "Databricks test results"],
+    "databricks-status",
+    "databricks",
+  ),
+  databricks_run_cancel: tool(
+    ["Cancel", "Canceling", "Canceled", "a Databricks run"],
+    "databricks-cancel",
+    "databricks",
+  ),
+  databricks_run_repair: tool(
+    ["Repair", "Repairing", "Repaired", "a Databricks run"],
+    "databricks-run",
+    "databricks",
+  ),
 } satisfies Record<string, T3McpToolDefinition>;
 
 /** Every T3 MCP tool with row and summary copy; the server type-checks its toolkits against it. */

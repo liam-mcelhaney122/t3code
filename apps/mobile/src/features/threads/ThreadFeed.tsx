@@ -340,6 +340,7 @@ import { resolveThreadFeedFixedItemSize } from "./thread-feed-item-size";
 import { htmlRenderFrameHeight } from "@t3tools/shared/htmlRender";
 import { htmlRenderRowHeight, ThreadHtmlRender } from "./HtmlRenderWebView";
 import { ThreadMcpApp } from "./McpAppWebView";
+import { ThreadDatabricksRun } from "./ThreadDatabricksRun";
 import { assetEnvironment, useAssetUrl, useRefreshAssetUrl } from "../../state/assets";
 import { useAtomQueryRunner } from "../../state/use-atom-query-runner";
 import {
@@ -2397,6 +2398,10 @@ function renderFeedEntry(
         width={props.contentWidth}
       />
     );
+  }
+
+  if (entry.type === "databricks-run") {
+    return <ThreadDatabricksRun environmentId={props.environmentId} entry={entry} />;
   }
 
   if (entry.type === "work-toggle") {

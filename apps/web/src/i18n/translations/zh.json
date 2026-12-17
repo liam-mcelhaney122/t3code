@@ -22093,5 +22093,367 @@
   "b59bc49555a8a8b0": "正在停止",
   "2f0fde5e3baefe6d": "刷新 SQL 仓库",
   "35d1df8ddf678946": "让 Genie One 选择",
-  "06eb430eacd52ced": [["id"], "（未找到）"]
+  "06eb430eacd52ced": [["id"], "（未找到）"],
+  "3ce16d770b2cca59": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["已列出 Databricks 目标 ", ["count"], " 次"],
+        "one": ["已列出 Databricks 目标 ", ["count"], " 次"]
+      }
+    ]
+  ],
+  "8efc3e935c8ca0c5": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["已尝试列出 Databricks 目标 ", ["count"], " 次"],
+        "one": ["已尝试列出 Databricks 目标 ", ["count"], " 次"]
+      }
+    ]
+  ],
+  "8d72d923a3f78117": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["已启动 ", ["count"], " 个 Databricks 运行"],
+        "one": ["已启动 ", ["count"], " 个 Databricks 运行"]
+      }
+    ]
+  ],
+  "2439491c30c9deb2": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["已尝试启动 ", ["count"], " 个 Databricks 运行"],
+        "one": ["已尝试启动 ", ["count"], " 个 Databricks 运行"]
+      }
+    ]
+  ],
+  "20b060694c9b7b13": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["已检查 Databricks 运行 ", ["count"], " 次"],
+        "one": ["已检查 Databricks 运行 ", ["count"], " 次"]
+      }
+    ]
+  ],
+  "9185600011170150": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["已尝试检查 Databricks 运行 ", ["count"], " 次"],
+        "one": ["已尝试检查 Databricks 运行 ", ["count"], " 次"]
+      }
+    ]
+  ],
+  "a46b95ad95193710": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["已取消 ", ["count"], " 个 Databricks 运行"],
+        "one": ["已取消 ", ["count"], " 个 Databricks 运行"]
+      }
+    ]
+  ],
+  "bf20c444e938f0ae": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["已尝试取消 ", ["count"], " 个 Databricks 运行"],
+        "one": ["已尝试取消 ", ["count"], " 个 Databricks 运行"]
+      }
+    ]
+  ],
+  "83c5d65e590f0b08": "已排队",
+  "fd49e3bd36e547c9": "待处理",
+  "5a1545e56640ef5b": "运行中",
+  "a41fb155371a8330": "正在停止",
+  "9e7507a211e0b341": "成功",
+  "d315bccdc01e5ff1": "失败",
+  "e0ab992067f9e380": "已取消",
+  "6e03497ef8839b98": "已超时",
+  "7bb33b3f84f8d3c7": "已跳过",
+  "ba2e3cc5754e5caa": "已阻止",
+  "0c401ce6c6b83271": "等待重试",
+  "19b4e6906ff22ec1": "未知",
+  "b174fd7820751787": "正在初始化",
+  "9bcc17062b713c2a": "正在设置表",
+  "4e5c6dc609980554": "已完成",
+  "f762e5fcad5770fa": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["管道图：", ["count"], " 个流，", ["sources"], " 个源，", ["edges"], " 个链接"],
+        "one": ["管道图：", ["count"], " 个流，", ["sources"], " 个源，", ["edges"], " 个链接"]
+      }
+    ]
+  ],
+  "99e45a0d9f9857c6": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 个流 · ", ["sources"], " 个源"],
+        "one": [["count"], " 个流 · ", ["sources"], " 个源"]
+      }
+    ]
+  ],
+  "f964060f96c3f24e": "管道视图",
+  "6a9f204d2bba26ed": [{ "i": 1, "v": "v" }, " 秒前更新"],
+  "e642d74dcd57d7dc": "在 Databricks 中打开",
+  "bd3386b20bcef1b8": ["另外 ", { "i": 1, "v": "v" }, " 个"],
+  "cf98056817d026ec": ["运行 ", { "i": 1, "v": "v" }],
+  "e018a7c2e293037e": ["任务 · 已完成 ", { "i": 1, "v": "v" }, "/", { "i": 2, "v": "v" }],
+  "69961bb44d534f58": [{ "i": 1, "v": "v" }, " 之后"],
+  "dcdd052a4b37a041": "输出",
+  "5e04253e23095bcf": "回溯",
+  "d5d6ebde5cee0467": "正在加载测试用例…",
+  "9a1fb4d09251c7ec": [
+    "第 ",
+    { "i": 1, "v": "v" },
+    "–",
+    { "i": 2, "v": "v" },
+    " 项，共 ",
+    { "i": 3, "v": "v" },
+    " 项"
+  ],
+  "aa39c8d4b0caedfb": "上一页",
+  "71a07385f6c3e5fc": "无服务器",
+  "fcd050d6caff1976": "通过",
+  "c26cc4f576ea4c63": "失败",
+  "ed072549762a3d78": "跳过",
+  "dceb9f6689b20e74": "错误",
+  "d3c306b5bebc00fa": "失败项",
+  "dfc7053fd5bc5764": "所有测试用例",
+  "a36ef8aa33a56779": "作业",
+  "070eb922f507648c": "管道",
+  "b283298b0c9e5f93": "将 CLI 配置文件重置为默认",
+  "1c6eab39109bdb92": "CLI 配置文件",
+  "2f738945c3fef0a8": "默认配置文件",
+  "527461122e991110": "智能体可以启动项目包中的作业和管道。在此添加其他 ID。",
+  "8061c2e4e7350182": "类型",
+  "c8019acf909f8456": "ID",
+  "795f6b613f378165": "移除",
+  "4e72b84309304377": [
+    "主机上 ",
+    { "t": "code", "i": 1, "c": "~/.databrickscfg" },
+    " 中的配置文件名称。在主机上使用以下命令登录：",
+    " ",
+    { "t": "code", "i": 2, "c": "databricks auth login --profile <name>" },
+    "。"
+  ],
+  "bed765164d5f9eca": "databrickscfg 配置文件 登录 身份验证 工作区 主机 令牌",
+  "4eb5fad9a78bdc44": "额外的作业和管道",
+  "f6c545d10027817f": "作业 管道 ID 允许 智能体 启动 运行 包",
+  "230505e1f7681640": ["报告：", { "i": 1, "v": "v" }, " · ", { "i": 2, "v": "v" }, " 个用例"],
+  "3b42b155340417d2": [{ "i": 1, "v": "v" }, " 个用例"],
+  "a7c2b03d9a9b0eba": "完全刷新：所有表",
+  "519fbb2d1e34ec5d": "完全刷新：所选表",
+  "d269557764cf6e99": "所选表",
+  "c9406d122f185916": "仅验证",
+  "e933dfabf57cb4af": "管道外部的源。",
+  "93cf329b3a1ab58c": "写入的行",
+  "85b2f99bb0659f8a": "丢弃的行",
+  "e50195d3877ec5b8": [{ "i": 1, "v": "v" }, " · 源"],
+  "7d66515ad08b624b": "源",
+  "159fd7a56039358b": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "已列出 Databricks 作业和管道",
+        "declined": "已拒绝列出 Databricks 作业和管道",
+        "failed": "无法列出 Databricks 作业和管道",
+        "inProgress": "正在列出 Databricks 作业和管道",
+        "other": "正在列出 Databricks 作业和管道",
+        "stopped": "已停止列出 Databricks 作业和管道"
+      }
+    ]
+  ],
+  "e10c388d5e92cec2": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "已运行 Databricks 作业",
+        "declined": "已拒绝运行 Databricks 作业",
+        "failed": "无法运行 Databricks 作业",
+        "inProgress": "正在运行 Databricks 作业",
+        "other": "正在运行 Databricks 作业",
+        "stopped": "已停止运行 Databricks 作业"
+      }
+    ]
+  ],
+  "2aa760b68db269e3": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "已启动 Databricks 管道更新",
+        "declined": "已拒绝启动 Databricks 管道更新",
+        "failed": "无法启动 Databricks 管道更新",
+        "inProgress": "正在启动 Databricks 管道更新",
+        "other": "正在启动 Databricks 管道更新",
+        "stopped": "已停止启动 Databricks 管道更新"
+      }
+    ]
+  ],
+  "e0a8e72787862195": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "已在 Databricks 上运行测试",
+        "declined": "已拒绝在 Databricks 上运行测试",
+        "failed": "无法在 Databricks 上运行测试",
+        "inProgress": "正在 Databricks 上运行测试",
+        "other": "正在 Databricks 上运行测试",
+        "stopped": "已停止在 Databricks 上运行测试"
+      }
+    ]
+  ],
+  "271259ca10237a06": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "已检查 Databricks 运行",
+        "declined": "已拒绝检查 Databricks 运行",
+        "failed": "无法检查 Databricks 运行",
+        "inProgress": "正在检查 Databricks 运行",
+        "other": "正在检查 Databricks 运行",
+        "stopped": "已停止检查 Databricks 运行"
+      }
+    ]
+  ],
+  "324144be8f1a75c9": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "已等待 Databricks 运行",
+        "declined": "已拒绝等待 Databricks 运行",
+        "failed": "无法等待 Databricks 运行",
+        "inProgress": "正在等待 Databricks 运行",
+        "other": "正在等待 Databricks 运行",
+        "stopped": "已停止等待 Databricks 运行"
+      }
+    ]
+  ],
+  "264d6f6c00e22c6c": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "已读取 Databricks 运行输出",
+        "declined": "已拒绝读取 Databricks 运行输出",
+        "failed": "无法读取 Databricks 运行输出",
+        "inProgress": "正在读取 Databricks 运行输出",
+        "other": "正在读取 Databricks 运行输出",
+        "stopped": "已停止读取 Databricks 运行输出"
+      }
+    ]
+  ],
+  "ab3d6f8575da0e48": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "已读取 Databricks 测试结果",
+        "declined": "已拒绝读取 Databricks 测试结果",
+        "failed": "无法读取 Databricks 测试结果",
+        "inProgress": "正在读取 Databricks 测试结果",
+        "other": "正在读取 Databricks 测试结果",
+        "stopped": "已停止读取 Databricks 测试结果"
+      }
+    ]
+  ],
+  "30486ed03989ee94": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "已取消 Databricks 运行",
+        "declined": "已拒绝取消 Databricks 运行",
+        "failed": "无法取消 Databricks 运行",
+        "inProgress": "正在取消 Databricks 运行",
+        "other": "正在取消 Databricks 运行",
+        "stopped": "已停止取消 Databricks 运行"
+      }
+    ]
+  ],
+  "ccf4436851c3cf1e": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "已修复 Databricks 运行",
+        "declined": "已拒绝修复 Databricks 运行",
+        "failed": "无法修复 Databricks 运行",
+        "inProgress": "正在修复 Databricks 运行",
+        "other": "正在修复 Databricks 运行",
+        "stopped": "已停止修复 Databricks 运行"
+      }
+    ]
+  ],
+  "beeddf3f152f0ddf": "流",
+  "d3e8bb7d23e4f51a": "状态",
+  "2e17b58cd5d1a3c0": "前置项",
+  "185e29153da33222": "图",
+  "ce1c91994281ac47": "表格",
+  "b21417355281f80d": "选择一个节点以查看其行和消息。管道外部的源显示为虚线边框。",
+  "5895811a13c42241": "请在主机上使用 Databricks CLI 登录，然后重试。",
+  "cda9f8fbb0585f9e": "主机上缺少 Databricks CLI 配置文件。",
+  "b4833b825801c0ca": "此作业或管道不在项目的允许列表中。",
+  "742b88de62cd780f": "Databricks 限制了请求速率。请稍后重试。",
+  "393cefa1879ab940": "没有测试用例。",
+  "3ef0100aaff65c40": "没有允许的作业或管道。",
+  "8155c13836ef158d": "等待超时。运行仍处于活动状态。",
+  "22564074ba3f2822": "源",
+  "00df7ea0240412b6": [
+    [
+      "count",
+      "plural",
+      { "other": ["已写入 ", ["count"], " 行"], "one": ["已写入 ", ["count"], " 行"] }
+    ]
+  ],
+  "be4dec389b5b5548": ["已丢弃 ", ["count"]],
+  "b2ea39a975986614": [["inputs"], " 之后"],
+  "4d76c55c33a91e34": ["另外 ", ["count"], " 个"],
+  "ce8ded1e1d84b23e": "等待超时。运行仍处于活动状态。",
+  "33b8648a80756b90": ["阶段：", ["stage"]],
+  "abe47ef3cb455a44": [
+    "测试：",
+    ["passed"],
+    " 个通过，",
+    ["failed"],
+    " 个失败，",
+    ["skipped"],
+    " 个跳过，",
+    ["errors"],
+    " 个错误"
+  ],
+  "8d0979bc3ecc1648": ["时长：", ["duration"]],
+  "d76823a36c98f5aa": "失败项：",
+  "2274d2cd9f2f4ac5": ["报告：", ["path"]],
+  "06f1693d7e285bff": "数据集：",
+  "0ef97cff8d9c3611": ["任务：已完成 ", ["done"], "/", ["total"]],
+  "ec3407e343bbf1ee": ["任务：", ["task"]],
+  "509b1375ab9d9c62": "未显示较早的输出。",
+  "98766e54ad2d4470": "无输出。",
+  "5b911ae66eff5555": "没有测试用例。",
+  "d2b5a5f213f87091": ["配置文件：", ["profile"]],
+  "80e323cdddceca23": "没有允许的作业或管道。",
+  "f2713f6dee9b0d41": "Databricks 返回了错误。"
 }

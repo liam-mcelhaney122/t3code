@@ -229,6 +229,7 @@ function entryCellType(entry: TimelineRow["entry"]): EntryCellType {
     case "html-render":
     case "home-widget":
     case "mcp-app":
+    case "databricks-run":
       return "embed";
     default:
       return "entry";

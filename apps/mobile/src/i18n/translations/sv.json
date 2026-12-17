@@ -7091,6 +7091,86 @@
       }
     ]
   ],
+  "3ce16d770b2cca59": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Listade Databricks-mål ", ["count"], " gång"],
+        "other": ["Listade Databricks-mål ", ["count"], " gånger"]
+      }
+    ]
+  ],
+  "8efc3e935c8ca0c5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Försökte lista Databricks-mål ", ["count"], " gång"],
+        "other": ["Försökte lista Databricks-mål ", ["count"], " gånger"]
+      }
+    ]
+  ],
+  "8d72d923a3f78117": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Startade ", ["count"], " Databricks-körning"],
+        "other": ["Startade ", ["count"], " Databricks-körningar"]
+      }
+    ]
+  ],
+  "2439491c30c9deb2": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Försökte starta ", ["count"], " Databricks-körning"],
+        "other": ["Försökte starta ", ["count"], " Databricks-körningar"]
+      }
+    ]
+  ],
+  "20b060694c9b7b13": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Kontrollerade Databricks-körningar ", ["count"], " gång"],
+        "other": ["Kontrollerade Databricks-körningar ", ["count"], " gånger"]
+      }
+    ]
+  ],
+  "9185600011170150": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Försökte kontrollera Databricks-körningar ", ["count"], " gång"],
+        "other": ["Försökte kontrollera Databricks-körningar ", ["count"], " gånger"]
+      }
+    ]
+  ],
+  "a46b95ad95193710": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Avbröt ", ["count"], " Databricks-körning"],
+        "other": ["Avbröt ", ["count"], " Databricks-körningar"]
+      }
+    ]
+  ],
+  "bf20c444e938f0ae": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Försökte avbryta ", ["count"], " Databricks-körning"],
+        "other": ["Försökte avbryta ", ["count"], " Databricks-körningar"]
+      }
+    ]
+  ],
   "5887433c45d03e78": "Tråden kopierades",
   "f8dd92a3549f906f": "Det gick inte att kopiera tråden",
   "86dc00963b0c0848": "PR-länken kopierades",
@@ -8293,6 +8373,21 @@
   "08a665e9d68c0120": "Kunde inte ansluta till livetranskribering.",
   "e5dd1bc7e06d05c5": "Kunde inte skicka ljud från mikrofonen.",
   "2aa7bc5b038bc9b2": "Kunde inte slutföra livetranskriberingen.",
+  "83c5d65e590f0b08": "I kö",
+  "fd49e3bd36e547c9": "Väntande",
+  "5a1545e56640ef5b": "Körs",
+  "a41fb155371a8330": "Stoppas",
+  "9e7507a211e0b341": "Lyckades",
+  "d315bccdc01e5ff1": "Misslyckades",
+  "e0ab992067f9e380": "Avbruten",
+  "6e03497ef8839b98": "Tidsgränsen nåddes",
+  "7bb33b3f84f8d3c7": "Överhoppad",
+  "ba2e3cc5754e5caa": "Blockerad",
+  "0c401ce6c6b83271": "Väntar på nytt försök",
+  "19b4e6906ff22ec1": "Okänd",
+  "b174fd7820751787": "Initieras",
+  "9bcc17062b713c2a": "Konfigurerar tabeller",
+  "4e5c6dc609980554": "Slutförd",
   "9f6c523d5c8281ea": "In progress",
   "536babcb2c224447": "Completed",
   "3d08eca2d7d43f67": "Incomplete",
@@ -8301,11 +8396,49 @@
   "de2571fe80789a62": "Unknown",
   "b2733172573ff677": ["Open in Databricks: ", ["url"]],
   "95fc595274fe6740": ["Status: ", ["status"]],
+  "22564074ba3f2822": "Källa",
+  "00df7ea0240412b6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " rad skriven"],
+        "other": [["count"], " rader skrivna"]
+      }
+    ]
+  ],
+  "be4dec389b5b5548": [["count"], " borttagna"],
+  "b2ea39a975986614": ["efter ", ["inputs"]],
+  "4d76c55c33a91e34": [["count"], " till"],
+  "ce8ded1e1d84b23e": "Väntetiden löpte ut. Körningen är fortfarande aktiv.",
+  "33b8648a80756b90": ["Steg: ", ["stage"]],
+  "abe47ef3cb455a44": [
+    "Tester: ",
+    ["passed"],
+    " godkända, ",
+    ["failed"],
+    " misslyckade, ",
+    ["skipped"],
+    " överhoppade, ",
+    ["errors"],
+    " fel"
+  ],
+  "8d0979bc3ecc1648": ["Varaktighet: ", ["duration"]],
+  "d76823a36c98f5aa": "Misslyckanden:",
+  "2274d2cd9f2f4ac5": ["Rapport: ", ["path"]],
+  "06f1693d7e285bff": "Datamängder:",
+  "0ef97cff8d9c3611": ["Uppgifter: ", ["done"], " av ", ["total"], " klara"],
+  "ec3407e343bbf1ee": ["Uppgift: ", ["task"]],
+  "509b1375ab9d9c62": "Tidigare utdata visas inte.",
   "8023339b50b840a9": ["Question: ", ["question"]],
   "f46bc334e321729e": "Answer:",
   "29e9165f32122e6e": "Progress:",
   "4e3720f46cb2c3a8": "SQL:",
   "c5f68c97473d77fa": ["Error: ", ["error"]],
+  "5b911ae66eff5555": "Inga testfall.",
+  "d2b5a5f213f87091": ["Profil: ", ["profile"]],
+  "80e323cdddceca23": "Inga tillåtna jobb eller pipelines.",
+  "f2713f6dee9b0d41": "Databricks returnerade ett fel.",
   "d0706888585d1e0a": ["Query state: ", ["state"]],
   "555e6784f3550d45": "No rows.",
   "ad136a66b4910b40": [
@@ -14189,6 +14322,146 @@
         "inProgress": "Söker bland T3-verktyg",
         "other": "Söker bland T3-verktyg",
         "stopped": "Slutade söka bland T3-verktyg"
+      }
+    ]
+  ],
+  "159fd7a56039358b": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Listade Databricks-jobb och -pipelines",
+        "declined": "Avböjde att lista Databricks-jobb och -pipelines",
+        "failed": "Kunde inte lista Databricks-jobb och -pipelines",
+        "inProgress": "Listar Databricks-jobb och -pipelines",
+        "other": "Listar Databricks-jobb och -pipelines",
+        "stopped": "Slutade lista Databricks-jobb och -pipelines"
+      }
+    ]
+  ],
+  "e10c388d5e92cec2": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Körde ett Databricks-jobb",
+        "declined": "Avböjde att köra ett Databricks-jobb",
+        "failed": "Kunde inte köra ett Databricks-jobb",
+        "inProgress": "Kör ett Databricks-jobb",
+        "other": "Kör ett Databricks-jobb",
+        "stopped": "Slutade köra ett Databricks-jobb"
+      }
+    ]
+  ],
+  "2aa760b68db269e3": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Startade en uppdatering av en Databricks-pipeline",
+        "declined": "Avböjde att starta en uppdatering av en Databricks-pipeline",
+        "failed": "Kunde inte starta en uppdatering av en Databricks-pipeline",
+        "inProgress": "Startar en uppdatering av en Databricks-pipeline",
+        "other": "Startar en uppdatering av en Databricks-pipeline",
+        "stopped": "Slutade starta en uppdatering av en Databricks-pipeline"
+      }
+    ]
+  ],
+  "e0a8e72787862195": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Körde tester på Databricks",
+        "declined": "Avböjde att köra tester på Databricks",
+        "failed": "Kunde inte köra tester på Databricks",
+        "inProgress": "Kör tester på Databricks",
+        "other": "Kör tester på Databricks",
+        "stopped": "Slutade köra tester på Databricks"
+      }
+    ]
+  ],
+  "271259ca10237a06": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Kontrollerade en Databricks-körning",
+        "declined": "Avböjde att kontrollera en Databricks-körning",
+        "failed": "Kunde inte kontrollera en Databricks-körning",
+        "inProgress": "Kontrollerar en Databricks-körning",
+        "other": "Kontrollerar en Databricks-körning",
+        "stopped": "Slutade kontrollera en Databricks-körning"
+      }
+    ]
+  ],
+  "324144be8f1a75c9": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Väntade på en Databricks-körning",
+        "declined": "Avböjde att vänta på en Databricks-körning",
+        "failed": "Kunde inte vänta på en Databricks-körning",
+        "inProgress": "Väntar på en Databricks-körning",
+        "other": "Väntar på en Databricks-körning",
+        "stopped": "Slutade vänta på en Databricks-körning"
+      }
+    ]
+  ],
+  "264d6f6c00e22c6c": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Läste utdata från en Databricks-körning",
+        "declined": "Avböjde att läsa utdata från en Databricks-körning",
+        "failed": "Kunde inte läsa utdata från en Databricks-körning",
+        "inProgress": "Läser utdata från en Databricks-körning",
+        "other": "Läser utdata från en Databricks-körning",
+        "stopped": "Slutade läsa utdata från en Databricks-körning"
+      }
+    ]
+  ],
+  "ab3d6f8575da0e48": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Läste Databricks-testresultat",
+        "declined": "Avböjde att läsa Databricks-testresultat",
+        "failed": "Kunde inte läsa Databricks-testresultat",
+        "inProgress": "Läser Databricks-testresultat",
+        "other": "Läser Databricks-testresultat",
+        "stopped": "Slutade läsa Databricks-testresultat"
+      }
+    ]
+  ],
+  "30486ed03989ee94": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Avbröt en Databricks-körning",
+        "declined": "Avböjde att avbryta en Databricks-körning",
+        "failed": "Kunde inte avbryta en Databricks-körning",
+        "inProgress": "Avbryter en Databricks-körning",
+        "other": "Avbryter en Databricks-körning",
+        "stopped": "Slutade avbryta en Databricks-körning"
+      }
+    ]
+  ],
+  "ccf4436851c3cf1e": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Reparerade en Databricks-körning",
+        "declined": "Avböjde att reparera en Databricks-körning",
+        "failed": "Kunde inte reparera en Databricks-körning",
+        "inProgress": "Reparerar en Databricks-körning",
+        "other": "Reparerar en Databricks-körning",
+        "stopped": "Slutade reparera en Databricks-körning"
       }
     ]
   ],

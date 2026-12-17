@@ -156,6 +156,7 @@ import {
   SentMessageTimelineRow,
   HomeWidgetTimelineRow,
   McpAppTimelineRow,
+  DatabricksRunTimelineRow,
 } from "./TimelineAssistantRows";
 import { V2EventTimelineRow } from "./TimelineV2EventRow";
 import {
@@ -2164,6 +2165,7 @@ const TimelineRowContent = memo(function TimelineRowContent({ row }: { row: Time
                   row.kind === "sent-message" ||
                   row.kind === "home-widget" ||
                   row.kind === "mcp-app" ||
+                  row.kind === "databricks-run" ||
                   row.kind === "viewed-images"
                 ? "pb-2"
                 : "pb-4",
@@ -2217,6 +2219,7 @@ const TimelineRowContent = memo(function TimelineRowContent({ row }: { row: Time
       {row.kind === "home-widget" ? <HomeWidgetTimelineRow /> : null}
       {row.kind === "viewed-images" ? <ViewedImagesTimelineRow row={row} /> : null}
       {row.kind === "mcp-app" ? <McpAppTimelineRow row={row} /> : null}
+      {row.kind === "databricks-run" ? <DatabricksRunTimelineRow row={row} /> : null}
       {row.kind === "working" ? <WorkingTimelineRow row={row} /> : null}
       {row.kind === "worktree-setup" ? <WorktreeSetupTimelineRow row={row} /> : null}
       {row.kind === "event" ? <V2EventTimelineRow row={row} /> : null}

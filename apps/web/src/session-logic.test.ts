@@ -1306,6 +1306,29 @@ describe("HTML renders in the timeline", () => {
     expect(rowsFor(entries, false)).toEqual(["message", "turn-fold", "mcp-app", "message"]);
   });
 
+  it("keeps one card per Databricks run, after the last call that saw it finish", () => {
+    const ref = { kind: "job", profile: "dev", runId: "42" };
+    const check = (id: string, second: number, phase: string): OrchestrationV2TurnItem => ({
+      ...base(id, second),
+      type: "dynamic_tool",
+      toolName: "mcp__t3-code__databricks_run_get",
+      input: { ref },
+      outputOmitted: true,
+      output: { databricksRun: { ref, phase, name: "Nightly" } },
+    });
+    const entries = deriveTimelineEntriesFromVisibleTurnItems({
+      visibleTurnItems: [
+        check("started", 1, "running"),
+        check("first", 2, "failed"),
+        check("second", 3, "failed"),
+      ].map(visible),
+      optimisticMessages: [],
+    });
+    expect(
+      entries.filter((entry) => entry.kind === "databricks-run").map((entry) => entry.id),
+    ).toEqual(["databricks-run:second"]);
+  });
+
   it.each([
     ["errored", "completed", { structuredContent: { htmlRender }, isError: true }],
   ] as const)("keeps a %s call in the work log", (_label, status, output) => {

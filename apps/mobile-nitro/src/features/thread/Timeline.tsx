@@ -24,8 +24,13 @@ import {
   threadReadTarget,
   toolCallLines,
   turnItemDetailRevision,
+  turnItemNeedsDetailFetch,
   turnItemOutputText,
 } from "@t3tools/client-runtime/work-log/item-detail";
+import {
+  databricksToolOutput,
+  databricksToolOutputText,
+} from "@t3tools/client-runtime/work-log/databricks-tool-output";
 import {
   formatItemFullDetail,
   isContextCompactionActivityGroup,
@@ -217,11 +222,14 @@ const SUMMARY_TOOL_SYMBOL = {
   device: "iphone",
   "pull-request": "arrow.triangle.pull",
   "t3-code": "sparkles",
+  databricks: "square.stack.3d.up",
 } as const;
 
 // apps/mobile's toolGroupSummarySymbolName.
 function summarySymbol(kind: ToolGroupSummaryKind): string {
   switch (kind) {
+    case "databricks":
+      return "square.stack.3d.up";
     case "pull-request":
     case "link-pr":
     case "unlink-pr":
@@ -1974,7 +1982,70 @@ function TimelineEntryContent(props: { readonly row: TimelineRow }) {
       return <HomeWidgetEntry widgetId={entry.widgetId} />;
     case "mcp-app":
       return <McpAppEntry entry={entry} />;
+    case "databricks-run":
+      return turnItemNeedsDetailFetch(entry.projectedItem.item) ? (
+        <FetchedDatabricksRunEntry entry={entry} />
+      ) : (
+        <DatabricksRunEntry entry={entry} fetched={null} />
+      );
   }
+}
+
+type DatabricksRunFeedEntry = Extract<ThreadFeedEntry, { type: "databricks-run" }>;
+
+function FetchedDatabricksRunEntry(props: { readonly entry: DatabricksRunFeedEntry }) {
+  const { threadRef } = useActions();
+  const fetched = useAtomValue(detailTarget(threadRef.environmentId, props.entry.projectedItem));
+  return <DatabricksRunEntry entry={props.entry} fetched={fetched} />;
+}
+
+/** The last result of a Databricks run, kept in view after its turn folds. */
+function DatabricksRunEntry(props: {
+  readonly entry: DatabricksRunFeedEntry;
+  readonly fetched: DetailResult | null;
+}) {
+  const theme = useTheme();
+  const m = useMessages();
+  const { fetched } = props;
+  const item =
+    fetched === null
+      ? props.entry.projectedItem.item
+      : AsyncResult.isSuccess(fetched)
+        ? (fetched.value?.item ?? null)
+        : null;
+  const output = item ? databricksToolOutput(item) : undefined;
+  const text = output
+    ? databricksToolOutputText(output, m)
+    : fetched !== null && AsyncResult.isFailure(fetched)
+      ? m(msg("Couldn't load output."))
+      : fetched !== null && AsyncResult.isSuccess(fetched)
+        ? m(msg("Output is no longer available."))
+        : m(msg("Loading output…"));
+  return (
+    <View layout={{ paddingLeft: 16, paddingRight: 16, paddingBottom: 12 }}>
+      <View
+        layout={{ gap: 8, padding: 12, borderWidth: 1 }}
+        style={{ background: theme.cardAlt, cornerRadius: 16, borderColor: theme.border }}
+      >
+        <View layout={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+          <Icon name="databricks" size={14} color={theme.iconSubtle} />
+          <Text
+            fontSize={14}
+            fontWeight="bold"
+            color={theme.foreground}
+            numberOfLines={1}
+            layout={{ flex: 1 }}
+          >
+            {
+              // oxlint-disable-next-line t3code/no-untranslated-copy -- product name
+              props.entry.name || "Databricks"
+            }
+          </Text>
+        </View>
+        {text ? <DetailText text={text} /> : null}
+      </View>
+    </View>
+  );
 }
 
 function SentMessageEntry(props: { readonly text: string }) {

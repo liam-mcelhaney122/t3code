@@ -327,6 +327,10 @@
       "types": "./src/state/git.ts",
       "default": "./src/state/git.ts"
     },
+    "./state/databricks-runs": {
+      "types": "./src/state/databricksRuns.ts",
+      "default": "./src/state/databricksRuns.ts"
+    },
     "./state/command-output": {
       "types": "./src/state/commandOutput.ts",
       "default": "./src/state/commandOutput.ts"
@@ -618,6 +622,14 @@
     "./work-log/genie-tool-output": {
       "types": "./src/work-log/genieToolOutput.ts",
       "default": "./src/work-log/genieToolOutput.ts"
+    },
+    "./work-log/databricks-tool-output": {
+      "types": "./src/work-log/databricksToolOutput.ts",
+      "default": "./src/work-log/databricksToolOutput.ts"
+    },
+    "./work-log/run-graph-layout": {
+      "types": "./src/work-log/runGraphLayout.ts",
+      "default": "./src/work-log/runGraphLayout.ts"
     },
     "./work-log/thread-feed": {
       "types": "./src/work-log/threadFeed.ts",

@@ -143,6 +143,9 @@ import {
   type PullRequestRef,
   WS_METHODS,
   WsRpcGroup,
+  DATABRICKS_RUNS_WS_METHODS,
+  type DatabricksRunError,
+  type DatabricksRunRef,
 } from "@t3tools/contracts";
 import {
   HttpRouter,
@@ -162,6 +165,7 @@ import * as ExternalLauncher from "./process/externalLauncher.ts";
 import * as ThreadManagementService from "./orchestration-v2/ThreadManagementService.ts";
 import * as ThreadViewers from "./orchestration-v2/ThreadViewers.ts";
 import * as CommandOutputHub from "./orchestration-v2/CommandOutputHub.ts";
+import * as DatabricksRuns from "./databricks/DatabricksRuns.ts";
 import * as McpAppRequests from "./mcpApps/McpAppRequests.ts";
 import * as McpSignIn from "./mcpApps/McpSignIn.ts";
 import * as ProviderSessionManager from "./orchestration-v2/ProviderSessionManager.ts";
@@ -1286,6 +1290,14 @@ const TERMINAL_WS_RPC_TAGS = [
 ] as const;
 export const TerminalWsRpcGroup = pickServerWsRpcGroup(TERMINAL_WS_RPC_TAGS);
 
+const DATABRICKS_RUNS_WS_RPC_TAGS = [
+  DATABRICKS_RUNS_WS_METHODS.subscribe,
+  DATABRICKS_RUNS_WS_METHODS.get,
+  DATABRICKS_RUNS_WS_METHODS.logs,
+  DATABRICKS_RUNS_WS_METHODS.testCases,
+] as const;
+const DatabricksRunsWsRpcGroup = pickServerWsRpcGroup(DATABRICKS_RUNS_WS_RPC_TAGS);
+
 const EXTRACTED_WS_RPC_TAGS = new Set<string>([
   ...SERVER_CONFIG_WS_RPC_TAGS,
   ...SERVER_LIFECYCLE_TELEMETRY_WS_RPC_TAGS,
@@ -1294,6 +1306,7 @@ const EXTRACTED_WS_RPC_TAGS = new Set<string>([
   ...ORCHESTRATION_DISPATCH_WS_RPC_TAGS,
   ...VCS_STATUS_AND_WORKSPACE_WS_RPC_TAGS,
   ...TERMINAL_WS_RPC_TAGS,
+  ...DATABRICKS_RUNS_WS_RPC_TAGS,
 ]);
 type ExtractedWsRpcTag =
   | (typeof SERVER_CONFIG_WS_RPC_TAGS)[number]
@@ -1302,7 +1315,8 @@ type ExtractedWsRpcTag =
   | (typeof ORCHESTRATION_READ_WS_RPC_TAGS)[number]
   | (typeof ORCHESTRATION_DISPATCH_WS_RPC_TAGS)[number]
   | (typeof VCS_STATUS_AND_WORKSPACE_WS_RPC_TAGS)[number]
-  | (typeof TERMINAL_WS_RPC_TAGS)[number];
+  | (typeof TERMINAL_WS_RPC_TAGS)[number]
+  | (typeof DATABRICKS_RUNS_WS_RPC_TAGS)[number];
 type RemainingWsRpc = Exclude<ServerWsRpc, { readonly _tag: ExtractedWsRpcTag }>;
 
 // RpcGroup.toLayer derives each handler's requirements by scanning every RPC in
@@ -3310,6 +3324,35 @@ export const layerTerminalWsRpc = TerminalWsRpcGroup.toLayer(
   }),
 );
 
+// Live run state stays out of orchestration events, as command output does.
+const layerDatabricksRunsWsRpc = DatabricksRunsWsRpcGroup.toLayer(
+  Effect.gen(function* () {
+    const runs = yield* DatabricksRuns.DatabricksRuns;
+    const read = <A>(
+      input: { readonly threadId: ThreadId; readonly ref: DatabricksRunRef },
+      body: Effect.Effect<A, DatabricksRunError>,
+    ) =>
+      Effect.annotateCurrentSpan({ "orchestration_v2.thread_id": input.threadId }).pipe(
+        Effect.andThen(runs.authorize(input)),
+        Effect.andThen(body),
+      );
+    return DatabricksRunsWsRpcGroup.of({
+      [DATABRICKS_RUNS_WS_METHODS.subscribe]: (input) =>
+        Stream.unwrap(
+          Effect.annotateCurrentSpan({ "orchestration_v2.thread_id": input.threadId }).pipe(
+            Effect.as(runs.subscribe(input)),
+          ),
+        ),
+      [DATABRICKS_RUNS_WS_METHODS.get]: (input) =>
+        read(input, runs.get({ threadId: input.threadId }, input.ref)),
+      [DATABRICKS_RUNS_WS_METHODS.logs]: ({ threadId, ...input }) =>
+        read({ threadId, ref: input.ref }, runs.logs({ threadId }, input)),
+      [DATABRICKS_RUNS_WS_METHODS.testCases]: ({ threadId, ...input }) =>
+        read({ threadId, ref: input.ref }, runs.testCases({ threadId }, input)),
+    });
+  }),
+);
+
 const layerWsRpc = (
   currentSession: EnvironmentAuth.AuthenticatedSession,
   clientAnalyticsProps: Readonly<Record<string, unknown>>,
@@ -3334,6 +3377,7 @@ const layerWsRpc = (
     }),
     layerVcsStatusAndWorkspaceWsRpc,
     layerTerminalWsRpc,
+    layerDatabricksRunsWsRpc,
     Layer.effectContext(
       Effect.gen(function* () {
         const currentSessionId = currentSession.sessionId;
@@ -5140,6 +5184,7 @@ export const layer = Layer.unwrap(
     const reviewGuides = yield* PullRequestReviewGuideService.PullRequestReviewGuideService;
     const peerLinks = yield* PeerLinks.PeerLinks;
     const peerLinkRequests = yield* PeerLinkRequests.PeerLinkRequests;
+    const databricksRuns = yield* DatabricksRuns.DatabricksRuns;
     const peerThreadRelay = yield* PeerThreadRelay.PeerThreadRelay;
     const peerClientPairing = yield* PeerClientPairing.PeerClientPairing;
     const threadHandoff = yield* ThreadHandoff.ThreadHandoff;
@@ -5190,6 +5235,7 @@ export const layer = Layer.unwrap(
               ),
               Layer.provide(Layer.succeed(PeerLinks.PeerLinks, peerLinks)),
               Layer.provide(Layer.succeed(PeerLinkRequests.PeerLinkRequests, peerLinkRequests)),
+              Layer.provide(Layer.succeed(DatabricksRuns.DatabricksRuns, databricksRuns)),
               Layer.provide(Layer.succeed(PeerThreadRelay.PeerThreadRelay, peerThreadRelay)),
               Layer.provide(Layer.succeed(PeerClientPairing.PeerClientPairing, peerClientPairing)),
               Layer.provide(Layer.succeed(ThreadHandoff.ThreadHandoff, threadHandoff)),

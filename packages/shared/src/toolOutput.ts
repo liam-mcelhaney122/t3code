@@ -1,4 +1,7 @@
 import {
+  DATABRICKS_RUN_OUTPUT_KEY,
+  type DatabricksRunPhase,
+  type DatabricksRunRef,
   isProviderSendTurnSupportedImageMimeType,
   PROVIDER_SEND_TURN_MAX_IMAGE_BYTES,
 } from "@t3tools/contracts";
@@ -66,7 +69,88 @@ interface CompactToolOutput {
   checks?: Array<{ rerun: boolean }>;
   sentMessage?: string;
   homeWidgetId?: string;
+  [DATABRICKS_RUN_OUTPUT_KEY]?: DatabricksRunReference;
 }
+
+/** What a collapsed Databricks tool row needs before its full output loads. */
+export interface DatabricksRunReference {
+  readonly ref: DatabricksRunRef;
+  readonly phase: DatabricksRunPhase;
+  readonly name: string;
+  readonly url?: string;
+}
+
+const DATABRICKS_PHASES: ReadonlySet<string> = new Set<DatabricksRunPhase>([
+  "queued",
+  "pending",
+  "running",
+  "terminating",
+  "succeeded",
+  "failed",
+  "canceled",
+  "timed_out",
+  "skipped",
+  "blocked",
+  "waiting_for_retry",
+  "unknown",
+]);
+const DATABRICKS_ID_MAX = 128;
+const DATABRICKS_NAME_MAX = 200;
+const DATABRICKS_URL_MAX = 512;
+
+function databricksId(value: unknown): string | undefined {
+  return typeof value === "string" && value.trim() !== "" && value.length <= DATABRICKS_ID_MAX
+    ? value
+    : undefined;
+}
+
+function readDatabricksRunRef(value: unknown): DatabricksRunRef | undefined {
+  if (!Predicate.isObject(value)) return undefined;
+  const profile = databricksId(value.profile);
+  if (profile === undefined) return undefined;
+  if (value.kind === "job") {
+    const runId = databricksId(value.runId);
+    return runId === undefined ? undefined : { kind: "job", profile, runId };
+  }
+  if (value.kind === "pipeline") {
+    const pipelineId = databricksId(value.pipelineId);
+    const updateId = databricksId(value.updateId);
+    return pipelineId === undefined || updateId === undefined
+      ? undefined
+      : { kind: "pipeline", profile, pipelineId, updateId };
+  }
+  if (value.kind === "tests") {
+    const runId = databricksId(value.runId);
+    const testRunId = databricksId(value.testRunId);
+    return runId === undefined || testRunId === undefined
+      ? undefined
+      : { kind: "tests", profile, runId, testRunId };
+  }
+  return undefined;
+}
+
+function readDatabricksRunReference(
+  data: Record<PropertyKey, unknown>,
+): DatabricksRunReference | undefined {
+  const ref = readDatabricksRunRef(data.ref);
+  if (ref === undefined) return undefined;
+  if (typeof data.phase !== "string" || !DATABRICKS_PHASES.has(data.phase)) return undefined;
+  if (typeof data.name !== "string") return undefined;
+  const url =
+    typeof data.url === "string" &&
+    data.url.length <= DATABRICKS_URL_MAX &&
+    data.url.startsWith("https://")
+      ? data.url
+      : undefined;
+  return {
+    ref,
+    phase: data.phase as DatabricksRunPhase,
+    name: Array.from(data.name).slice(0, DATABRICKS_NAME_MAX).join(""),
+    ...(url === undefined ? {} : { url }),
+  };
+}
+
+const isDatabricksTool = (toolId: string | null) => toolId?.startsWith("databricks_") === true;
 
 function readResult(value: unknown, budget: ResultReadBudget, depth = 0): ResultEnvelope {
   if (depth > MAX_ENVELOPE_DEPTH || budget.remainingNodes-- <= 0) {
@@ -156,10 +240,12 @@ export function compactDynamicToolOutput(
   value: unknown,
   toolName?: string | null,
 ): CompactToolOutput | undefined {
-  const readsThread = resolveT3McpToolId(toolName) === "t3_thread_read";
+  const toolId = resolveT3McpToolId(toolName);
+  const readsThread = toolId === "t3_thread_read";
+  const readsDatabricks = isDatabricksTool(toolId);
   const budget: ResultReadBudget = {
-    // Thread-read pages can exceed the generic envelope budget before JSON escaping.
-    remainingBytes: readsThread ? 128 * 1024 : MAX_PARSED_BYTES,
+    // Thread-read pages and Databricks snapshots with many tasks exceed the generic budget.
+    remainingBytes: readsThread ? 128 * 1024 : readsDatabricks ? 64 * 1024 : MAX_PARSED_BYTES,
     remainingNodes: MAX_ENVELOPE_NODES,
     exceeded: false,
   };
@@ -206,6 +292,16 @@ export function compactDynamicToolOutput(
     if (htmlRender !== undefined) output.htmlRender = htmlRender;
     const mcpApp = readMcpAppReference(data[MCP_APP_OUTPUT_KEY]);
     if (mcpApp !== undefined) output[MCP_APP_OUTPUT_KEY] = mcpApp;
+    if (!result.failed && (readsDatabricks || toolName == null)) {
+      // The wire carries the compact form, which clients compact again.
+      const compacted = data[DATABRICKS_RUN_OUTPUT_KEY];
+      const run = readsDatabricks ? readDatabricksRunReference(data) : undefined;
+      const kept = Predicate.isObject(compacted)
+        ? readDatabricksRunReference(compacted)
+        : undefined;
+      const reference = run ?? kept;
+      if (reference !== undefined) output[DATABRICKS_RUN_OUTPUT_KEY] = reference;
+    }
     const thread = Predicate.isObject(data.thread) ? data.thread : undefined;
     const nestedThreadId = boundedId(thread?.threadId);
     if (nestedThreadId !== undefined) {

@@ -2716,6 +2716,98 @@ export function summarizeT3ToolCalls(
           );
       break;
     }
+    case "databricks-targets": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Listed Databricks targets ${{ count }} time`,
+                other: part`Listed Databricks targets ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to list Databricks targets ${{ count }} time`,
+                other: part`Tried to list Databricks targets ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
+    case "databricks-run": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Started ${{ count }} Databricks run`,
+                other: part`Started ${{ count }} Databricks runs`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to start ${{ count }} Databricks run`,
+                other: part`Tried to start ${{ count }} Databricks runs`,
+              },
+            )}`,
+          );
+      break;
+    }
+    case "databricks-status": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Checked Databricks runs ${{ count }} time`,
+                other: part`Checked Databricks runs ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to check Databricks runs ${{ count }} time`,
+                other: part`Tried to check Databricks runs ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
+    case "databricks-cancel": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Canceled ${{ count }} Databricks run`,
+                other: part`Canceled ${{ count }} Databricks runs`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to cancel ${{ count }} Databricks run`,
+                other: part`Tried to cancel ${{ count }} Databricks runs`,
+              },
+            )}`,
+          );
+      break;
+    }
   }
   return { label, failedCount };
 }

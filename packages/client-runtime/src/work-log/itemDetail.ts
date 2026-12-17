@@ -24,6 +24,7 @@ import * as DateTime from "effect/DateTime";
 import { mSource } from "gt-i18n";
 import type { M } from "gt-i18n";
 
+import { databricksToolOutput, databricksToolOutputText } from "./databricksToolOutput.ts";
 import { genieToolOutput, genieToolOutputText } from "./genieToolOutput.ts";
 
 const MAX_TEXT_BLOCK_DEPTH = 4;
@@ -350,6 +351,8 @@ function dynamicToolOutputText(
 ): string | null {
   const genie = genieToolOutput(item);
   if (genie) return genieToolOutputText(genie, resolve) || null;
+  const databricks = databricksToolOutput(item);
+  if (databricks) return databricksToolOutputText(databricks, resolve) || null;
   const output = item.output;
   if (!isRecord(output) || !(MCP_APP_OUTPUT_KEY in output) || !("result" in output)) {
     return formatToolValue(output, viewedImagePreviewPath(item.viewedImagePath) !== undefined);
