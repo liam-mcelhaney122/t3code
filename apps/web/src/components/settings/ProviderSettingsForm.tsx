@@ -6,6 +6,7 @@ import {
   isSecretReference,
   isSecretSetting,
   type EnvironmentId,
+  type GenieWarehouse,
   type ProviderSettingsFormAnnotation,
   type ProviderSettingsFormControl,
   type ProviderSettingsFormOption,
@@ -13,16 +14,19 @@ import {
   type SecretReference,
 } from "@t3tools/contracts";
 import { mSource, msg, T, useGT, useMessages, type Msg } from "gt-react";
-import { PlusIcon, XIcon } from "lucide-react";
+import { PlusIcon, RefreshCwIcon, XIcon } from "lucide-react";
 
 import type { MessageResolver } from "../../i18n/messages";
 import { cn } from "../../lib/utils";
+import { useEnvironmentQuery } from "../../state/query";
+import { serverEnvironment } from "../../state/server";
 import { Button, InlineButton } from "../ui/button";
 import { DraftInput } from "../ui/draft-input";
 import { Input } from "../ui/input";
 import { SecretInput } from "./SecretInput";
 import { SecretSourceInput, useSecretSources } from "./SecretSourceInput";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
+import { Spinner } from "../ui/spinner";
 import { Switch } from "../ui/switch";
 import { Textarea } from "../ui/textarea";
 import type { ProviderClientDefinition } from "@t3tools/provider-core/client";
@@ -49,6 +53,7 @@ export interface ProviderSettingsFieldModel {
   readonly accepts?: ((value: string) => boolean) | undefined;
 
   readonly options?: ReadonlyArray<ProviderSettingsFormOption> | undefined;
+  readonly optionsSource?: ProviderSettingsFormAnnotation["optionsSource"];
 }
 
 function titleizeFieldKey(key: string): string {
@@ -368,6 +373,9 @@ export function deriveProviderSettingsFields(
             ? { defaultBooleanValue: readFieldBooleanDefault(fieldSchema) }
             : {}),
           accepts: fieldAcceptsString(fieldSchema),
+          ...(formAnnotation.optionsSource !== undefined
+            ? { optionsSource: formAnnotation.optionsSource }
+            : {}),
           ...(formAnnotation.control === "select" && formAnnotation.options
             ? {
                 options: formAnnotation.options.map((option) => ({
@@ -742,6 +750,123 @@ function ProviderSettingsTextInput({
   );
 }
 
+function GenieWarehouseSelect({
+  field,
+  value,
+  inputId,
+  descriptionId,
+  environmentId,
+  onChange,
+}: {
+  readonly field: ProviderSettingsFieldModel;
+  readonly value: unknown;
+  readonly inputId: string;
+  readonly descriptionId: string | undefined;
+  readonly environmentId: EnvironmentId;
+  readonly onChange: ProviderSettingsFormProps["onChange"];
+}) {
+  const gt = useGT();
+  const query = useEnvironmentQuery(
+    serverEnvironment.genieWarehouses({ environmentId, input: {} }),
+    useMessages(),
+  );
+  const current = readProviderConfigString(value, field.key);
+  const warehouses = query.data?.warehouses;
+  const kindLabel = (kind: GenieWarehouse["kind"]) =>
+    kind === "serverless"
+      ? gt({ context: "SQL warehouse type" })`Serverless`
+      : kind === "pro"
+        ? gt({ context: "SQL warehouse type" })`Pro`
+        : gt({ context: "SQL warehouse type" })`Classic`;
+  const stateLabel = (state: string) =>
+    state === "RUNNING"
+      ? gt({ context: "SQL warehouse state" })`Running`
+      : state === "STOPPED"
+        ? gt({ context: "SQL warehouse state" })`Stopped`
+        : state === "STARTING"
+          ? gt({ context: "SQL warehouse state" })`Starting`
+          : state === "STOPPING"
+            ? gt({ context: "SQL warehouse state" })`Stopping`
+            : state;
+  const refresh = (
+    <Button
+      type="button"
+      size="icon-sm"
+      variant="ghost"
+      onClick={() => query.refresh()}
+      disabled={query.isPending}
+      aria-label={gt`Refresh SQL warehouses`}
+    >
+      {query.isPending ? <Spinner /> : <RefreshCwIcon />}
+    </Button>
+  );
+
+  // Until the list loads, or when it cannot, the user can still enter an ID.
+  if (warehouses === undefined) {
+    return (
+      <div className="flex w-full min-w-0 flex-col gap-1 @min-[32rem]/settings-row:w-72">
+        <div className="flex min-w-0 items-start gap-1.5">
+          <div className="min-w-0 flex-1">
+            <ProviderSettingsTextInput
+              field={field}
+              value={value}
+              inputId={inputId}
+              descriptionId={descriptionId}
+              onChange={onChange}
+            />
+          </div>
+          {refresh}
+        </div>
+        {query.error !== null && !query.isPending ? (
+          <p className="text-2xs text-destructive">{query.error}</p>
+        ) : null}
+      </div>
+    );
+  }
+
+  const automatic = gt`Let Genie One choose`;
+  const selected = warehouses.find((warehouse) => warehouse.id === current);
+  const label = current === "" ? automatic : (selected?.name ?? gt`${{ id: current }} (not found)`);
+  return (
+    <div className="flex w-full min-w-0 items-center gap-1.5 @min-[32rem]/settings-row:w-72">
+      <Select
+        value={current}
+        onValueChange={(next) => {
+          if (typeof next !== "string") return;
+          onChange(nextProviderConfigWithFieldValue(value, field, next));
+        }}
+      >
+        <SelectTrigger
+          id={inputId}
+          size="sm"
+          className="min-w-0 flex-1"
+          aria-label={field.label}
+          aria-describedby={descriptionId}
+        >
+          <SelectValue>{label}</SelectValue>
+        </SelectTrigger>
+        <SelectPopup align="start" alignItemWithTrigger={false}>
+          <SelectItem value="">{automatic}</SelectItem>
+          {current !== "" && selected === undefined ? (
+            <SelectItem value={current}>{label}</SelectItem>
+          ) : null}
+          {warehouses.map((warehouse) => (
+            <SelectItem key={warehouse.id} value={warehouse.id}>
+              <span className="flex min-w-0 flex-col">
+                <span className="truncate">{warehouse.name}</span>
+                <span className="text-2xs text-muted-foreground">
+                  {kindLabel(warehouse.kind)} · {stateLabel(warehouse.state)}
+                </span>
+              </span>
+            </SelectItem>
+          ))}
+        </SelectPopup>
+      </Select>
+      {refresh}
+    </div>
+  );
+}
+
 function FieldFrame(props: {
   readonly variant: ProviderSettingsFormProps["variant"];
   readonly children: ReactNode;
@@ -834,6 +959,15 @@ function ProviderSettingsFieldRow({
           }
           placeholder={field.placeholder}
           spellCheck={false}
+        />
+      ) : field.optionsSource === "genieWarehouses" && environmentId !== undefined ? (
+        <GenieWarehouseSelect
+          field={field}
+          value={value}
+          inputId={inputId}
+          descriptionId={descriptionId}
+          environmentId={environmentId}
+          onChange={onChange}
         />
       ) : field.acceptsSecretReference && environmentId !== undefined ? (
         <SecretSettingsControl

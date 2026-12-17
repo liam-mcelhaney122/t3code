@@ -106,6 +106,8 @@ export const RPC_REQUIRED_SCOPES = {
   [WS_METHODS.toolsList]: AuthOrchestrationReadScope,
   // Other agents' configs can name private URLs and commands; only someone who manages agents sees them.
   [WS_METHODS.toolsAgentMcpServers]: AuthProvidersManageScope,
+  // Runs the Databricks CLI with the user's sign-in, as provider settings do.
+  [WS_METHODS.genieListWarehouses]: AuthProvidersManageScope,
   [WS_METHODS.peerLinksList]: AuthAccessReadScope,
   // Names only, so a client that reads threads can open a linked environment's.
   [WS_METHODS.peerLinksNames]: AuthOrchestrationReadScope,

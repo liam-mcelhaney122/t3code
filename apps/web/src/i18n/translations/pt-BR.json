@@ -23723,5 +23723,15 @@
   "afcd3ff0d57176e6": "Pages",
   "2a715344f575bd7a": "Snippets",
   "9231cb5b309352c7": "SQL warehouse do Genie One",
-  "5bd348bdb439e272": "ID do SQL warehouse para consultas do Genie One. Um proxy local o adiciona a cada pergunta do Genie One. Deixe vazio para que o Genie One escolha um warehouse."
+  "5bd348bdb439e272": "ID do SQL warehouse para consultas do Genie One. Um proxy local o adiciona a cada pergunta do Genie One. Deixe vazio para que o Genie One escolha um warehouse.",
+  "a1af7203c8039542": "Sem servidor",
+  "7a16faff208518a8": "Pro",
+  "93f4f20f8c24f86a": "Clássico",
+  "3c04283a47647b4f": "Em execução",
+  "fd9f3c881007b34d": "Parado",
+  "00139bf6bb6064db": "Iniciando",
+  "b59bc49555a8a8b0": "Parando",
+  "2f0fde5e3baefe6d": "Atualizar SQL warehouses",
+  "35d1df8ddf678946": "Deixar o Genie One escolher",
+  "06eb430eacd52ced": [["id"], " (não encontrado)"]
 }

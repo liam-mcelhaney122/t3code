@@ -23410,5 +23410,15 @@
   "afcd3ff0d57176e6": "Pages",
   "2a715344f575bd7a": "Snippets",
   "9231cb5b309352c7": "Genie One SQL warehouse",
-  "5bd348bdb439e272": "SQL warehouse ID for Genie One queries. A local proxy adds it to each Genie One question. Leave empty to let Genie One select a warehouse."
+  "5bd348bdb439e272": "SQL warehouse ID for Genie One queries. A local proxy adds it to each Genie One question. Leave empty to let Genie One select a warehouse.",
+  "a1af7203c8039542": "Serverless",
+  "7a16faff208518a8": "Pro",
+  "93f4f20f8c24f86a": "Classic",
+  "3c04283a47647b4f": "Running",
+  "fd9f3c881007b34d": "Stopped",
+  "00139bf6bb6064db": "Starting",
+  "b59bc49555a8a8b0": "Stopping",
+  "2f0fde5e3baefe6d": "Refresh SQL warehouses",
+  "35d1df8ddf678946": "Let Genie One choose",
+  "06eb430eacd52ced": [["id"], " (not found)"]
 }

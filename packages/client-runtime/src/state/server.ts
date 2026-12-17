@@ -2090,6 +2090,11 @@ export function createServerEnvironmentAtoms<R, E>(
       label: "environment-data:server:agent-mcp-servers",
       tag: WS_METHODS.toolsAgentMcpServers,
     }),
+    /** SQL warehouses in Genie Code's Databricks workspace, for its warehouse setting. */
+    genieWarehouses: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:genie-warehouses",
+      tag: WS_METHODS.genieListWarehouses,
+    }),
     mcpGatewaySignInStart: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:mcp-gateway-sign-in-start",
       tag: WS_METHODS.mcpGatewaySignInStart,
