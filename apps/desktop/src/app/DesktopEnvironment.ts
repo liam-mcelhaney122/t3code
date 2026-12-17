@@ -47,6 +47,8 @@ export class DesktopEnvironment extends Context.Service<
     readonly appDataDirectory: string;
     readonly baseDir: string;
     readonly configuredT3Home: Option.Option<string>;
+    /** A PNG for the macOS Dock, for a launcher that runs this app under another name. */
+    readonly dockIconOverride: Option.Option<string>;
     readonly stateDir: string;
     readonly desktopSettingsPath: string;
     readonly clientSettingsPath: string;
@@ -207,6 +209,7 @@ const make = Effect.fn("desktop.environment.make")(function* (
     appDataDirectory: isolatedGenie ? path.join(baseDir, "chromium") : appDataDirectory,
     baseDir,
     configuredT3Home: config.t3Home,
+    dockIconOverride: config.dockIconOverride,
     stateDir,
     desktopSettingsPath: path.join(stateDir, "desktop-settings.json"),
     clientSettingsPath: path.join(stateDir, CLIENT_SETTINGS_FILE_NAME),

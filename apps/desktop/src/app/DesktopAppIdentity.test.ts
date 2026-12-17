@@ -184,4 +184,36 @@ describe("DesktopAppIdentity", () => {
       );
     },
   );
+
+  it.effect("sets the Dock icon from T3CODE_DESKTOP_DOCK_ICON in a packaged app", () => {
+    const withOverride: ElectronAppCalls = {
+      setAboutPanelOptions: [],
+      setDockIcon: [],
+      setName: [],
+    };
+    const withoutOverride: ElectronAppCalls = {
+      setAboutPanelOptions: [],
+      setDockIcon: [],
+      setName: [],
+    };
+    const configure = Effect.gen(function* () {
+      const identity = yield* DesktopAppIdentity.DesktopAppIdentity;
+      yield* identity.configure;
+    });
+
+    return Effect.gen(function* () {
+      yield* withIdentity(configure, {
+        calls: withOverride,
+        environment: { env: { T3CODE_DESKTOP_DOCK_ICON: "/Users/alice/dock.png" } },
+        pngIconPath: Option.some("/bundle/icon.png"),
+      });
+      yield* withIdentity(configure, {
+        calls: withoutOverride,
+        pngIconPath: Option.some("/bundle/icon.png"),
+      });
+
+      assert.deepStrictEqual(withOverride.setDockIcon, ["/Users/alice/dock.png"]);
+      assert.deepStrictEqual(withoutOverride.setDockIcon, []);
+    });
+  });
 });
