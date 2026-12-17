@@ -72,4 +72,20 @@ describe("DesktopEnvironment", () => {
       assert.equal(production.stateDir, "/Users/alice/.t3/userdata");
     }),
   );
+  it.effect("gives Genie Desktop its own name and Chromium profile", () =>
+    Effect.gen(function* () {
+      const genie = yield* makeEnvironment(
+        {},
+        {
+          T3CODE_HOME: "/Users/alice/.t3-genie",
+          T3CODE_DESKTOP_APP_USER_MODEL_ID: "local.genie.desktop",
+        },
+      );
+      const otherHome = yield* makeEnvironment({}, { T3CODE_HOME: "/Users/alice/.t3-other" });
+
+      assert.equal(genie.displayName, "Genie Desktop");
+      assert.equal(genie.appDataDirectory, "/Users/alice/.t3-genie/chromium");
+      assert.equal(otherHome.appDataDirectory, "/Users/alice/Library/Application Support");
+    }),
+  );
 });
